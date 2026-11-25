@@ -1,6 +1,7 @@
 {% extends 'layout.html.twig' %}
 
 {% block body %}
+    <twig:DesktopIcons :user="fixtures_user.user" />
     <twig:Window title="Home" windowId="home">
         <p id="home-content">Welcome</p>
     </twig:Window>

@@ -7,13 +7,14 @@
 application:
 
 - Symfony UX Twig and Live Components (`Window`, `FormWindow`, `ListWindow`, `ObjectWindow`, `LoginWindow`, `MenuBar`,
-  `ObjectList`, `Pagination`, `ConfirmModal`, `Card`, `ThemeSwitcher`) and their templates
+  `DesktopIcons`, `ObjectList`, `Pagination`, `ConfirmModal`, `Card`, `ThemeSwitcher`) and their templates
 - Eleven Stimulus controllers and a structural stylesheet, served by AssetMapper
 - A component renderer endpoint (`POST /render`) rendering the component and the props of its JSON body, used to load a
   `FormWindow`, a floating `ListWindow` or a floating `ObjectWindow` dynamically; the props are validated by the
   validator of the component (tag `teknoo.east.ux.component_rendering.validation`), a component without validator is
   refused by default
-- A menu service fed by the menu generators of the application
+- A menu service fed by the menu generators of the application, rendered by the menu bar (`MenuBar`) and by a grid of
+  icons (`DesktopIcons`), two menus extending `AbstractMenu`
 - The references of the Live windows (`WindowReference`): a worker or another window asks an opened window to run one of
   its methods, through Mercure, which only carries the name of the method
 - The System.css x Bootstrap theme (stylesheet, fonts), its Twig functions (`east_ux_theme_*`, class and attributes of

@@ -82,6 +82,45 @@ inside it would stay under the backdrop.
 }
 ```
 
+### Desktop icons
+
+`DesktopIcons` ([components.md](components.md#desktopicons)) renders `nav.desktop-icons > ul.desktop-icons-grid >
+li.desktop-icons-cell > .desktop-icon` (a link or a button) holding `span.menu-icon.desktop-icon-image` and
+`span.desktop-icon-label`. `east-ux.css` gives the grid and the cell, with variables that the application may set on an
+ancestor, such as `:root` (the stylesheet only reads them, with the default as fallback):
+
+| Variable                       | Default | Use                                             |
+|--------------------------------|---------|-------------------------------------------------|
+| `--east-ux-desktop-cell`       | `96px`  | Width, and minimum height, of a cell of the grid |
+| `--east-ux-desktop-gap`        | `0.5rem` | Space between two cells                        |
+| `--east-ux-desktop-icon-size`  | `48px`  | Width and height of the icon                    |
+
+```css
+/* Bigger cells and icons */
+:root {
+    --east-ux-desktop-cell: 128px;
+    --east-ux-desktop-icon-size: 64px;
+}
+```
+
+The grid is in the flow of the page and under the floating windows (1000 and more). The application places it: for
+example over the page, under the menu bar, with a grid filled column by column:
+
+```css
+.app-desktop { position: absolute; inset: 3.5rem 0 0; pointer-events: none; }
+.app-desktop .desktop-icon { pointer-events: auto; }
+.app-desktop .desktop-icons-grid {
+    grid-auto-flow: column;
+    grid-template-columns: none;
+    grid-template-rows: repeat(auto-fill, var(--east-ux-desktop-cell, 96px));
+}
+```
+
+The icon is a `.menu-icon` of the icon set of the application, which usually sizes it at `1em` in a stylesheet loaded
+after `east-ux.css`: `.desktop-icon .desktop-icon-image` (two classes) sets its size. A theme styles the states of
+`.desktop-icon:hover` and `.desktop-icon:focus-visible` (the System.css theme inverts the label, or highlights a tile in
+its modern style).
+
 ### With a window theme
 
 A theme that draws the windows itself (it styles `.window`, `.title-bar`, `.title`, `.close`, `.resize`, `.separator`

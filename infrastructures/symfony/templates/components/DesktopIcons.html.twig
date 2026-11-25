@@ -1,0 +1,23 @@
+{% import '@TeknooEastUX/menu/item.html.twig' as menu_item %}
+{# The `leave-confirm` controller asks the modal rendered by `MenuBar` before one of the links leaves a page where
+   floating windows are shown; the icons opening a window are left to `window-dynamic-loader` #}
+<nav {{ attributes.defaults({
+    class: 'desktop-icons',
+    'aria-label': 'teknoo.east.ux.desktop_icons.label'|trans({}, 'east_ux'),
+    'data-controller': 'leave-confirm',
+    'data-action': 'click->leave-confirm#confirm',
+    'data-leave-confirm-modal-id-value': 'leave-confirm-modal'
+}) }}>
+    <ul class="desktop-icons-grid">
+        {% for item in this.getIcons() %}
+            {% set itemAttributes = menu_item.attributes(item) %}
+            {% set itemImage %}<span class="menu-icon desktop-icon-image{% if item.icon %} {{ item.icon }}{% endif %}" aria-hidden="true"></span>{% endset %}
+            {% set itemLabel %}{% if item.rawLabel %}{{ item.name }}{% else %}{{ item.name|trans({}, item.translationDomain) }}{% endif %}{% endset %}
+            {% if item.route is empty %}
+        <li class="desktop-icons-cell"><button type="button" class="desktop-icon"{{ itemAttributes }}>{{ itemImage }}<span class="desktop-icon-label">{{ itemLabel }}</span></button></li>
+            {% else %}
+        <li class="desktop-icons-cell"><a class="desktop-icon" href="{{ path(item.route, item.routeParameters) }}"{{ itemAttributes }}>{{ itemImage }}<span class="desktop-icon-label">{{ itemLabel }}</span></a></li>
+            {% endif %}
+        {% endfor %}
+    </ul>
+</nav>

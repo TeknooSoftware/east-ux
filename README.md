@@ -11,7 +11,8 @@ Symfony bundle, following the #East programming philosophy, built on Teknoo/East
 providing the application-level UI pieces of an East application:
 
 * Symfony UX Twig and Live Components, with their templates: windows (`Window`, `FormWindow`, `ListWindow`,
-  `ObjectWindow`, `LoginWindow`), `ObjectList`, `Pagination`, `ConfirmModal`, `Card`, `MenuBar` and `ThemeSwitcher`;
+  `ObjectWindow`, `LoginWindow`), `ObjectList`, `Pagination`, `ConfirmModal`, `Card`, `MenuBar`, `DesktopIcons` and
+  `ThemeSwitcher`;
 * their Stimulus controllers and a structural stylesheet, served by AssetMapper without build step;
 * a component renderer endpoint, to load windows dynamically;
 * the references of the Live windows: a worker or another window asks an opened window to run one of its methods,
@@ -176,6 +177,7 @@ Components
 | `ObjectWindow` | Live | One object, shown by a content component, in its page or opened by a row of a list |
 | `LoginWindow`  | Twig | Login form of Symfony's `form_login`, error in `#login-error`                       |
 | `MenuBar`      | Twig | Navigation bar built from the menu generators                                     |
+| `DesktopIcons` | Twig | Grid of icons built from the menu generators, each opening its window in the page |
 | `ObjectList`   | Twig | Table of objects, one item component per row                                      |
 | `Pagination`   | Twig | Page buttons bound to the `page` prop of `ListWindow`                             |
 | `ConfirmModal` | Twig | Bootstrap confirmation modal, used by `ListWindow` for deletions and by `MenuBar` before leaving the page |
@@ -266,6 +268,11 @@ services:
 
 The menu service caches the sections per user and location in its instance, and is reset between two requests
 (`kernel.reset`). See [documentation/menu.md](documentation/menu.md).
+
+The same generators can also fill a grid of icons, `<twig:DesktopIcons :user="..." />`, with the items of the
+`Location::Desktop` sections: an icon opens its window in the page like an entry of the menu bar. A generator tests the
+location it fills, `Location::TopRight === $location` for the right of the menu bar, so that its dropdown does not
+leak into the grid.
 
 `Teknoo\East\UX\Service\Menu\ThemeMenuGenerator` adds the switch of the theme to the menu bar: tag it
 `teknoo.east.ux.menu.generator` for its own section, or call its `addItemsTo()` from a generator of the application.

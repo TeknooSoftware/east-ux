@@ -42,6 +42,9 @@ use function in_array;
  * `ListWindow` of the items, with the window id of the list page, and a `FormWindow` of a new item, whose `formPath` is
  * the path of the route of the entry; their pages stay the fallback.
  *
+ * The same sections are also the icons of the desktop (`Location::Desktop`), with the same items and so the same
+ * windows.
+ *
  * @copyright   Copyright (c) EIRL Richard Déloge (https://deloge.io - richard@deloge.io)
  * @copyright   Copyright (c) SASU Teknoo Software (https://teknoo.software - contact@teknoo.software)
  * @license     http://teknoo.software/license/bsd-3         3-Clause BSD License
@@ -51,7 +54,7 @@ class ContentMenu implements MenuGeneratorInterface
 {
     public function generate(MenuService $menuService, Location $location, UserInterface $user, array $roles): void
     {
-        if (Location::TopLeft !== $location) {
+        if (Location::TopLeft !== $location && Location::Desktop !== $location) {
             return;
         }
 

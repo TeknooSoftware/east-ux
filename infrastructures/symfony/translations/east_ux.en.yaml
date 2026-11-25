@@ -38,6 +38,9 @@ teknoo.east.ux.menu_bar.action.cancel: 'Cancel'
 teknoo.east.ux.menu_bar.modal.leave_title: 'Leave the Page'
 teknoo.east.ux.menu_bar.modal.leave_message: 'Leaving this page closes its open windows. Unsaved changes will be lost.'
 
+# DesktopIcons
+teknoo.east.ux.desktop_icons.label: 'Applications'
+
 # ThemeSwitcher (also the labels of the entries added to the menu bar by ThemeMenuGenerator)
 teknoo.east.ux.theme_switcher.group.theme: 'Theme'
 teknoo.east.ux.theme_switcher.group.mode: 'Appearance'

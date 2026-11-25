@@ -26,7 +26,6 @@ declare(strict_types=1);
 namespace Teknoo\East\UXBundle\Components;
 
 use Symfony\UX\TwigComponent\Attribute\AsTwigComponent;
-use Teknoo\East\Common\Contracts\User\UserInterface;
 use Teknoo\East\UX\Contracts\Enum\Menu\Location;
 use Teknoo\East\UX\Object\DTO\Menu\MenuSection;
 use Teknoo\East\UX\Service\MenuService;
@@ -44,31 +43,18 @@ use Teknoo\East\UX\Service\MenuService;
  * @author      Richard Déloge <richard@teknoo.software>
  */
 #[AsTwigComponent]
-final class MenuBar
+final class MenuBar extends AbstractMenu
 {
-    public ?UserInterface $user = null;
-
     public function __construct(
-        private readonly MenuService $menuService,
+        MenuService $menuService,
         private readonly ?string $homeRoute = null,
     ) {
+        parent::__construct($menuService);
     }
 
     public function getHomeRoute(): ?string
     {
         return $this->homeRoute;
-    }
-
-    /**
-     * @return array<int, MenuSection>
-     */
-    private function getItems(Location $location): array
-    {
-        if (null === $this->user) {
-            return [];
-        }
-
-        return $this->menuService->getMenuFor($this->user, $location);
     }
 
     /**

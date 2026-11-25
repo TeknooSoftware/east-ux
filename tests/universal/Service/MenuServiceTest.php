@@ -619,4 +619,38 @@ class MenuServiceTest extends TestCase
         $this->assertSame('section.1', $result1[0]->name);
         $this->assertSame('section.2', $result2[0]->name);
     }
+
+    public function testGetMenuForTheDesktopIsIsolatedFromTheMenuBar(): void
+    {
+        $generator = new class implements MenuGeneratorInterface {
+            public function generate(
+                MenuService $menuService,
+                Location $location,
+                UserInterface $user,
+                array $roles,
+            ): void {
+                $menuService->getSection('section.bar', Location::TopRight);
+                $menuService->getSection('section.first-icons', Location::Desktop)
+                    ->addItem(new MenuItem(name: 'icon.a', route: 'route_a'));
+                $menuService->getSection('section.second-icons', Location::Desktop);
+            }
+        };
+
+        $user = $this->buildUser('user1');
+        $service = new MenuService([$generator]);
+        $desktop = $service->getMenuFor($user, Location::Desktop);
+        $bar = $service->getMenuFor($user, Location::TopRight);
+
+        // The sections of the desktop are numbered by their own location, the menu bar does not get them
+        $this->assertCount(2, $desktop);
+        $this->assertSame('section.first-icons', $desktop[0]->name);
+        $this->assertSame(1, $desktop[0]->position);
+        $this->assertSame('section.second-icons', $desktop[1]->name);
+        $this->assertSame(2, $desktop[1]->position);
+        $this->assertCount(1, $desktop[0]->getItems());
+
+        $this->assertCount(1, $bar);
+        $this->assertSame('section.bar', $bar[0]->name);
+        $this->assertSame(1, $bar[0]->position);
+    }
 }
