@@ -1,13 +1,23 @@
 # Teknoo Software - East UX - Change Log
 
-## [0.6.1] - Release pending
+## [0.7.0] - 2026-11-25
+### Alpha Release
+
+#### Evolutions
+- `DesktopIcons`: a grid of icons built by the menu generators for the new `Location::Desktop`. An icon opens its
+  window in the page like an entry of the menu bar. `MenuBar` and `DesktopIcons` extend the new `AbstractMenu`.
+- A generator that handles every location other than `Location::TopLeft` as the right of the menu bar also fills the
+  desktop: test `Location::TopRight` instead.
+- System.css x Bootstrap theme: style of the desktop icons, classic and modern.
+
+## [0.6.1] - 2026-11-19
 ### Alpha Release
 
 #### Fixes
 - `MenuBar`: the menus of the right sections open on the end of their button (`dropdown-menu-end`), the last one no
   longer goes out of the window.
 
-## [0.6.0] - Release pending
+## [0.6.0] - 2026-11-13
 ### Alpha Release
 
 #### Evolutions

@@ -54,6 +54,11 @@ class UserMenu implements MenuGeneratorInterface
             return;
         }
 
+        // The desktop has no user dropdown
+        if (Location::TopRight !== $location) {
+            return;
+        }
+
         $menuService->getSection((string) $user, $location, 'icon-user', rawLabel: true)
             ->addItem(
                 new MenuItem(

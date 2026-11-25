@@ -1,8 +1,8 @@
 # Menu
 
-The `MenuBar` component renders sections built by `Teknoo\East\UX\Service\MenuService` from the **menu generators** of
-the application. East UX has no route and no menu entry of its own: every entry, the user dropdown included (settings,
-2FA, JWT, API keys, logout, ...), comes from a generator.
+The `MenuBar` and `DesktopIcons` components render sections built by `Teknoo\East\UX\Service\MenuService` from the
+**menu generators** of the application. East UX has no route and no menu entry of its own: every entry, the user
+dropdown included (settings, 2FA, JWT, API keys, logout, ...), comes from a generator.
 
 The menu classes are universal (`src/`, namespace `Teknoo\East\UX\`), only the component is Symfony-specific.
 
@@ -10,7 +10,7 @@ The menu classes are universal (`src/`, namespace `Teknoo\East\UX\`), only the c
 |---------------------------------------------------|-------------------------------------------------------------------------|
 | `Contracts\Menu\MenuGeneratorInterface`           | Implemented by the generators of the application                       |
 | `Service\MenuService`                             | Runs the generators for a user and a location, sorts and caches the sections |
-| `Contracts\Enum\Menu\Location`                    | `TopLeft` (`top-left`), `TopRight` (`top-right`)                        |
+| `Contracts\Enum\Menu\Location`                    | `TopLeft` (`top-left`), `TopRight` (`top-right`), `Desktop` (`desktop`) |
 | `Contracts\Enum\Menu\Sorting`                     | `Append` (`append`), `Prepend` (`prepend`)                              |
 | `Object\DTO\Menu\MenuSection`                     | A section: `name`, `position`, `icon`, `rawLabel`, `translationDomain`, its items |
 | `Object\DTO\Menu\MenuItem`                        | An entry: `name`, `route`, `routeParameters`, `icon`, `divider`, `rawLabel`, `attributes`, `translationDomain`, `window` |
@@ -49,7 +49,8 @@ class AdminMenu implements MenuGeneratorInterface
 }
 ```
 
-`generate()` is called for each location the `MenuBar` renders, with the user and its roles (as a list). A generator
+`generate()` is called for each location a menu component renders (`MenuBar`: `TopLeft` and `TopRight`;
+`DesktopIcons`: `Desktop`), with the user and its roles (as a list). A generator
 returns nothing: it gets sections from `MenuService::getSection()` and adds items to them. Several generators may add
 items to the same section (same name and location).
 
@@ -198,6 +199,56 @@ class UserMenu implements MenuGeneratorInterface
 }
 ```
 
+## Desktop icons
+
+`<twig:DesktopIcons :user="..." />` renders the items of the `Location::Desktop` sections as a grid of icons, each with
+its label under it. An icon is a menu item: the same generator, the same tag, the same `MenuItem` and `MenuWindow`, so
+an icon opens its window in the page exactly as an entry of the menu bar does ([the loader](#entries-opening-a-window)).
+The same `windowId` makes the icon and the entry of the menu bar share one window: the one already loaded is opened
+again.
+
+```php
+public function generate(MenuService $menuService, Location $location, UserInterface $user, array $roles): void
+{
+    if (Location::TopLeft !== $location && Location::Desktop !== $location) {
+        return;
+    }
+
+    // `icon` is the icon of the grid; the entry of the menu bar may have none
+    $icon = '';
+    if (Location::Desktop === $location) {
+        $icon = 'icon-items';
+    }
+
+    $menuService->getSection('app.menu.content', $location)
+        ->addItem(
+            new MenuItem(
+                name: 'app.menu.items',
+                route: 'app_item_list',
+                icon: $icon,
+                window: new MenuWindow(
+                    component: 'ListWindow',
+                    title: 'app.item.title.list',
+                    props: ['windowId' => 'app-items', 'floating' => true, 'closable' => true, 'draggable' => true],
+                ),
+            )
+        );
+}
+```
+
+- The sections of the desktop only order the icons (the order of the sections, then the order of the items): their
+  names, icons and labels are not rendered, and a divider is skipped. A generator that gives the same name to its
+  section in the menu bar and on the desktop is fine, the sections of each location are separate.
+- The label of an icon is the `name` of the item, translated or raw like the one of an entry. Without a section title,
+  an icon must name itself: give the desktop an item whose name makes sense alone.
+- An item without route is rendered as a `<button type="button">`, like an entry of the menu bar.
+- The user decides nothing: there is no way to add, remove or move an icon. The icons come from the generators and
+  their roles.
+- **A generator that treats every location other than `TopLeft` as the right side of the menu bar** also fills the
+  desktop with its dropdown. Test the location with `Location::TopRight === $location`, as `ThemeMenuGenerator` does.
+- The icon is a `span.menu-icon` as in the menu bar, 48 px high by default (`--east-ux-desktop-icon-size`): the icon
+  set of the application must scale with the size of the element (a mask or an SVG background, not an icon font).
+
 ## The menu service
 
 - `getMenuFor(UserInterface $user, Location $location): array<int, MenuSection>` runs every generator for the user and
@@ -213,7 +264,13 @@ class UserMenu implements MenuGeneratorInterface
 `<twig:MenuBar :user="..." />` (see [components.md](components.md#menubar)) renders the `Location::TopLeft` sections
 on the left and the `Location::TopRight` sections on the right, each as a Bootstrap dropdown (the right ones open on the
 end of their button, with `dropdown-menu-end`), with the brand linked to `teknoo_east_ux.home_route`. Without user, no
-section is rendered.
+section is rendered. `MenuBar` and `DesktopIcons` extend the same `AbstractMenu` (the `user` prop and the sections of a
+location).
+
+`<twig:DesktopIcons :user="..." />` ([components.md](components.md#desktopicons)) renders the icons, in the flow of the
+page: the application places the grid, for example over the page under the menu bar. Its `<nav>` carries the same
+`leave-confirm` controller as `MenuBar`, on the modal that `MenuBar` renders (the links are simply followed on a page
+without menu bar).
 
 Before a link of the menu bar leaves a page where floating windows are shown (a floating `ListWindow` or
 `ObjectWindow`, a `FormWindow` overlay), the `leave-confirm` controller of the `<nav>` asks a confirmation in a

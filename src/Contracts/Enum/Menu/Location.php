@@ -26,7 +26,8 @@ declare(strict_types=1);
 namespace Teknoo\East\UX\Contracts\Enum\Menu;
 
 /**
- * Enum representing the locations of the menu sections in the menu bar (left and right).
+ * Enum representing the locations of the menu sections: the left and the right of the menu bar, and the grid of
+ * desktop icons.
  *
  * @copyright   Copyright (c) EIRL Richard Déloge (https://deloge.io - richard@deloge.io)
  * @copyright   Copyright (c) SASU Teknoo Software (https://teknoo.software - contact@teknoo.software)
@@ -37,4 +38,5 @@ enum Location: string
 {
     case TopLeft = 'top-left';
     case TopRight = 'top-right';
+    case Desktop = 'desktop';
 }

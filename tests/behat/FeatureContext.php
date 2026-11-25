@@ -348,6 +348,19 @@ class FeatureContext implements Context
     }
 
     /**
+     * The link of an icon of the desktop of the current page, found by its label
+     */
+    private function findDesktopIcon(string $icon): Crawler
+    {
+        $link = $this->getCrawler()->filter('nav.desktop-icons li.desktop-icons-cell > a.desktop-icon')->reduce(
+            static fn (Crawler $link): bool => $link->filter('.desktop-icon-label')->text() === $icon,
+        );
+        Assert::assertCount(1, $link, "The icon $icon is not a link rendered once on the desktop");
+
+        return $link;
+    }
+
+    /**
      * @param array<string, mixed> $props
      */
     private function callComponentRendererForAListWindow(array $props): void
@@ -519,8 +532,20 @@ class FeatureContext implements Context
     #[When('the component renderer is asked for the window of the entry :entry of the section :section')]
     public function theComponentRendererIsAskedForTheWindowOfTheEntryOfTheSection(string $entry, string $section): void
     {
-        $link = $this->findMenuEntry($section, $entry);
+        $this->askTheComponentRendererForTheWindowOfTheLink($this->findMenuEntry($section, $entry), $entry);
+    }
 
+    /**
+     * The same request for an icon of the desktop of the current page: it carries the same attributes as an entry
+     */
+    #[When('the component renderer is asked for the window of the icon :icon of the desktop')]
+    public function theComponentRendererIsAskedForTheWindowOfTheIconOfTheDesktop(string $icon): void
+    {
+        $this->askTheComponentRendererForTheWindowOfTheLink($this->findDesktopIcon($icon), $icon);
+    }
+
+    private function askTheComponentRendererForTheWindowOfTheLink(Crawler $link, string $entry): void
+    {
         $props = json_decode(
             (string) $link->attr('data-window-dynamic-loader-props-value'),
             true,
@@ -853,6 +878,56 @@ class FeatureContext implements Context
         Assert::assertNotEmpty($link->attr('href'));
         Assert::assertNull($link->attr('data-controller'));
         Assert::assertNull($link->attr('data-action'));
+    }
+
+    /**
+     * A button (an icon handled by a Stimulus controller) is written `<label> (button)`
+     */
+    #[Then('the desktop must show the icons :icons')]
+    public function theDesktopMustShowTheIcons(string $icons): void
+    {
+        Assert::assertSame(
+            $this->splitList($icons),
+            $this->getCrawler()->filter('nav.desktop-icons li.desktop-icons-cell > .desktop-icon')->each(
+                static fn (Crawler $icon): string => match ($icon->nodeName()) {
+                    'button' => $icon->text() . ' (button)',
+                    default => $icon->text() . ' (' . $icon->attr('href') . ')',
+                },
+            ),
+        );
+    }
+
+    /**
+     * The link keeps its href (the fallback) and carries the `window-dynamic-loader` controller and its values, as an
+     * entry of the menu bar
+     */
+    #[Then('the icon :icon of the desktop must open a :component window titled :title')]
+    public function theIconOfTheDesktopMustOpenAWindowTitled(string $icon, string $component, string $title): void
+    {
+        $link = $this->findDesktopIcon($icon);
+
+        Assert::assertNotEmpty($link->attr('href'));
+        Assert::assertSame('window-dynamic-loader', $link->attr('data-controller'));
+        Assert::assertSame('click->window-dynamic-loader#open', $link->attr('data-action'));
+        Assert::assertSame('/component/render', $link->attr('data-window-dynamic-loader-url-value'));
+        Assert::assertSame($component, $link->attr('data-window-dynamic-loader-component-value'));
+        Assert::assertSame($title, $link->attr('data-window-dynamic-loader-title-value'));
+        Assert::assertIsArray(
+            json_decode((string) $link->attr('data-window-dynamic-loader-props-value'), true),
+        );
+    }
+
+    #[Then('the desktop must carry the confirmation of the modal of the menu bar before leaving the page')]
+    public function theDesktopMustCarryTheConfirmationOfTheModalOfTheMenuBarBeforeLeavingThePage(): void
+    {
+        $desktop = $this->getCrawler()->filter('nav.desktop-icons');
+        Assert::assertCount(1, $desktop);
+        Assert::assertSame('leave-confirm', $desktop->attr('data-controller'));
+        Assert::assertSame('click->leave-confirm#confirm', $desktop->attr('data-action'));
+
+        // The modal is the one rendered after the menu bar
+        $modalId = (string) $desktop->attr('data-leave-confirm-modal-id-value');
+        Assert::assertCount(1, $this->getCrawler()->filter('nav.navbar + #' . $modalId . '.modal'));
     }
 
     #[When('I choose the theme :body')]

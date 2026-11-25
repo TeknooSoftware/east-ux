@@ -103,6 +103,12 @@ services:
             - '@Teknoo\East\UX\Service\MenuService'
             - '%teknoo_east_ux.home_route%'
 
+    Teknoo\East\UXBundle\Components\DesktopIcons:
+        class: 'Teknoo\East\UXBundle\Components\DesktopIcons'
+        autoconfigure: true
+        arguments:
+            - '@Teknoo\East\UX\Service\MenuService'
+
     Teknoo\East\UXBundle\Components\ObjectList:
         class: 'Teknoo\East\UXBundle\Components\ObjectList'
         autoconfigure: true
