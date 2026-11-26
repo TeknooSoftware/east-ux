@@ -171,7 +171,9 @@ Values:
   page that `form-window` opens when this first render fails, are those of `formPath`, so give its link an `href`
   equal to `formPath`.
 - If the page already holds the Live window (a window loaded before, or the window of the page of the link), nothing
-  is loaded: it gets `window:open` and opens itself.
+  is loaded: it gets `window:open` and opens itself. The window keeps the props of its loading, but the event carries
+  the `title` of these props in `detail.title`, which [`list-window-refresh`](#list-window-refresh) gives to the
+  window.
 - Otherwise it `POST`s the JSON body `{"component": <component>, "props": <props>}` to the `url` value with the headers
   `Content-Type: application/json` and `X-Requested-With: XMLHttpRequest`, appends the returned HTML at the end of
   `#dynamic-modals`, and takes the `[data-form-window]` element it appended. It waits one frame
@@ -244,6 +246,11 @@ re-rendered with its object on `list-window:refresh`, after a save in a `FormWin
   without `window:opened`. A render that throws shows the window as it is, with `window:opened` too. When Live follows
   a redirection of the render itself (`X-Live-Redirect`, with its `Location`), the window is shown while the page is
   left, without `window:opened`.
+- When `window:open` carries a title (`detail.title`) and the root element has `data-east-ux-title-writable`
+  (`ListWindow` and `ObjectWindow`, whose LiveProp `title` is writable), `open()` also sets `title` before this
+  render: a window opened again takes the title of the link that opens it, such as the new name of a renamed object.
+  An empty title changes nothing, and a window without this attribute keeps its title. A shown window keeps its title
+  until it is opened again: `list-window:refresh` does not change it.
 
 ### window-close
 

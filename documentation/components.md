@@ -165,6 +165,7 @@ A window holding a Symfony form, in two modes:
 | Prop                | Type             | Live | Default | Use                                                                         |
 |---------------------|------------------|------|---------|-----------------------------------------------------------------------------|
 | window props        |                  | yes  |         | All the props of `AbstractWindow`, redeclared as LiveProps |
+| `title`             | `string`         | yes (writable) | `''` | A window opened again takes the title of the link that opens it |
 | `objectsCollection` | `iterable<object>` | no | `[]`    | View parameter of `RenderList`, copied by the East bridge                   |
 | `pageCount`         | `int`            | no   | `0`     | View parameter of `RenderList`; the pagination is rendered when it is above 1 |
 | `page`              | `int`            | yes (writable, `url: true`) | `1` | Current page, updated by the `Pagination` buttons; bound to the URL (`?page=`) only when the window is not floating |
@@ -192,9 +193,10 @@ A window holding a Symfony form, in two modes:
 - The window renders the `ConfirmModal` `delete-confirm-modal` used by the `delete-item` controller of the rows, which
   looks for it first in its own window: each list window of a page uses its own modal.
 - The root element gets `data-controller="list-window-refresh window-close[ window-drag]"` (merged with `live`),
-  `data-form-window` and `data-window-close-redirect-url-value`, as `Window`: `list-window-refresh` re-renders the
-  list on the `list-window:refresh` event and opens the window on `window:open`, `window-close` handles the close
-  button, `window-drag` the title bar of a draggable window.
+  `data-form-window` and `data-window-close-redirect-url-value`, as `Window`, plus `data-east-ux-title-writable`:
+  `list-window-refresh` re-renders the list on the `list-window:refresh` event and opens the window on `window:open`,
+  with the title that the event carries, `window-close` handles the close button, `window-drag` the title bar of a
+  draggable window.
 - A window in a page fills the height of its container (`h-100`). A floating window (`floating`) gets the class
   `window-floating` instead: it is fixed over the page, under the menu bar, and brought to the front by `window-drag`
   ([theming.md](theming.md#floating-windows)), so it should be `draggable`. Its page is not bound to the URL: the
@@ -233,6 +235,7 @@ floating window that the links of the rows of a list open over the page, loaded 
 | Prop               | Type      | Live           | Default      | Use                                                 |
 |--------------------|-----------|----------------|--------------|-----------------------------------------------------|
 | window props       |           | yes            |              | `AbstractWindow` props, redeclared as LiveProps     |
+| `title`            | `string`  | yes (writable) | `''`         | Takes the title of the link opening the window again |
 | `hidden`           | `bool`    | yes (writable) | `false`      | Adds `d-none` until `window:open` opens the window  |
 | `floating`         | `bool`    | yes            | `false`      | Floats over the page (`window-floating`)            |
 | `contentComponent` | `string`  | yes            | `''`         | Component showing the object, given `object`        |
@@ -247,9 +250,10 @@ floating window that the links of the rows of a list open over the page, loaded 
   the route of `originalPath` from a `POST`.
 - `#[LiveAction] refresh()` does nothing (the recipe has already run again), `#[LiveAction] close()` sets `hidden`.
 - The root element gets the classes and the controllers of a `ListWindow`: `window-floating` (or `h-100`), `d-none`
-  while hidden, `data-controller="list-window-refresh window-close[ window-drag]"`, `data-form-window` and
-  `data-window-close-redirect-url-value`. It has no Stimulus controller of its own: `list-window-refresh` opens it on
-  `window:open` and re-renders it on `list-window:refresh` ([stimulus.md](stimulus.md#list-window-refresh)).
+  while hidden, `data-controller="list-window-refresh window-close[ window-drag]"`, `data-form-window`,
+  `data-east-ux-title-writable` and `data-window-close-redirect-url-value`. It has no Stimulus controller of its own:
+  `list-window-refresh` opens it on `window:open` and re-renders it on `list-window:refresh`
+  ([stimulus.md](stimulus.md#list-window-refresh)).
 - The page of the object is the fallback of the links of the rows: it renders the same window, with the same
   `windowId`, in the page (`floating` false), closable towards its list with `closeRedirectUrl`.
 

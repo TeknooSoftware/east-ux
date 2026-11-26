@@ -40,6 +40,18 @@ Feature: List windows loaded dynamically through the component renderer
     And the list window "items" must be titled "Items"
     And the page of the list window must not be bound to the URL
 
+  Scenario: A list window opened again takes the title of the link that opens it
+    Given I am authenticated as "user"
+    When the component renderer is asked for the list window "items" titled "Items" of the path "/items/"
+    And the list window is opened
+    And the list window is opened again with the title "Renamed items"
+    Then the response status must be 200
+    And the list window "items" must be titled "Renamed items"
+    And the list window "items" must be shown and floating
+    And the list window must show the items "Item 1, Item 2, Item 3, Item 4, Item 5"
+    When the list window is re-rendered on the page 2
+    Then the list window "items" must be titled "Renamed items"
+
   Scenario: The access rules of the path of a list window apply when it is opened
     Given I am authenticated as "user"
     When the component renderer is asked for the list window "items" titled "Items" of the path "/admin/items/new"

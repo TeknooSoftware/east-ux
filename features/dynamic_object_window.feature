@@ -24,6 +24,18 @@ Feature: Object windows loaded dynamically through the component renderer
     And the object window "item-item-2" must show "Item 2"
     And the "ObjectWindow" must be re-rendered by the route "/items/view/item-2"
 
+  Scenario: An object window opened again takes the title of the link that opens it
+    Given I am authenticated as "user"
+    When the component renderer is asked for the object window "item-item-2" of the item "Item 2"
+    And the object window is opened
+    And the object window is opened again with the title "Renamed item"
+    Then the response status must be 200
+    And the object window "item-item-2" must be titled "Renamed item"
+    And the object window "item-item-2" must be shown and floating
+    And the object window "item-item-2" must show "Item 2"
+    When the object window is opened
+    Then the object window "item-item-2" must be titled "Renamed item"
+
   Scenario: Render the object window in the page of its object
     Given I am authenticated as "user"
     When I open the page "/items/view/item-2"

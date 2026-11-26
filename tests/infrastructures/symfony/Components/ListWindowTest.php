@@ -283,7 +283,6 @@ class ListWindowTest extends TestCase
     {
         foreach (
             [
-                'title',
                 'closable',
                 'resizable',
                 'draggable',
@@ -305,6 +304,18 @@ class ListWindowTest extends TestCase
                 $property->getDefaultValue(),
             );
         }
+    }
+
+    public function testTitleIsAWritableLiveProp(): void
+    {
+        $property = new ReflectionProperty(ListWindow::class, 'title');
+
+        $this->assertSame(ListWindow::class, $property->getDeclaringClass()->getName());
+        $this->assertTrue($property->isPublic());
+        $this->assertCount(1, $property->getAttributes(LiveProp::class));
+        // Writable: a window opened again takes the title of the link that opens it
+        $this->assertEquals(['writable' => true], $property->getAttributes(LiveProp::class)[0]->getArguments());
+        $this->assertSame('', $property->getDefaultValue());
     }
 
     public function testHiddenIsAWritableLiveProp(): void
@@ -656,6 +667,7 @@ class ListWindowTest extends TestCase
         $this->assertStringContainsString('<div class="window h-100 d-flex flex-column"', $output);
         $this->assertStringContainsString('data-controller="list-window-refresh window-close"', $output);
         $this->assertStringContainsString('data-form-window="objects"', $output);
+        $this->assertStringContainsString('data-east-ux-title-writable="true"', $output);
         $this->assertStringContainsString('data-window-close-redirect-url-value="/home"', $output);
         $this->assertStringNotContainsString('window-drag', $output);
     }
