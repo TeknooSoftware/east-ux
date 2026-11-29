@@ -446,6 +446,13 @@ class FeatureContext implements Context
         $this->reRender('ListWindow', ['hidden' => false]);
     }
 
+    #[When('the list window is opened again with the title :title')]
+    public function theListWindowIsOpenedAgainWithTheTitle(string $title): void
+    {
+        // `list-window-refresh#open` also sets the title carried by `window:open`, then re-renders the window
+        $this->reRender('ListWindow', ['title' => $title, 'hidden' => false]);
+    }
+
     #[When('the component renderer is asked for a :component with the props:')]
     public function theComponentRendererIsAskedForAWithTheProps(string $component, TableNode $props): void
     {
@@ -1286,6 +1293,19 @@ class FeatureContext implements Context
     {
         // `list-window-refresh#open` sets `hidden` to false (`component.set()`), then re-renders the window
         $this->reRender('ObjectWindow', ['hidden' => false]);
+    }
+
+    #[When('the object window is opened again with the title :title')]
+    public function theObjectWindowIsOpenedAgainWithTheTitle(string $title): void
+    {
+        // `list-window-refresh#open` also sets the title carried by `window:open`, then re-renders the window
+        $this->reRender('ObjectWindow', ['title' => $title, 'hidden' => false]);
+    }
+
+    #[Then('the object window :windowId must be titled :title')]
+    public function theObjectWindowMustBeTitled(string $windowId, string $title): void
+    {
+        Assert::assertSame($title, $this->findObjectWindow($windowId)->filter('.title-bar h1.title')->text());
     }
 
     #[Then('the object window :windowId must be hidden and floating')]

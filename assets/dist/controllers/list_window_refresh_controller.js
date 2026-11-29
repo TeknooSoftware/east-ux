@@ -58,12 +58,19 @@ export default class extends Controller {
         }
     }
 
-    async open() {
+    async open(event) {
         // Live follows a redirection of the render itself (`X-Live-Redirect`, with its `Location`): the page is left
         let leaving = false;
 
         try {
             const component = await getComponent(this.element);
+
+            // The title of the link that opens the window again (`window-dynamic-loader`), only for a window which
+            // declares its `title` writable: Live refuses the render of another one. An empty title changes nothing
+            const title = event?.detail?.title;
+            if (title && this.element.hasAttribute('data-east-ux-title-writable')) {
+                component.set('title', title);
+            }
 
             // `hidden` is a writable LiveProp: the window is rendered shown by this render and the next ones. One
             // request: `set()` without re-render, then `render()`

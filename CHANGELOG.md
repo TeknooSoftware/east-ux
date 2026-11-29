@@ -1,5 +1,12 @@
 # Teknoo Software - East UX - Change Log
 
+## [0.7.1] - 2026-11-26
+### Alpha Release
+
+#### Fixes
+- `window-dynamic-loader`: an `ObjectWindow` or a `ListWindow` opened again takes the title of the link, such as the
+  new name of a renamed object. Their prop `title` is now a writable LiveProp.
+
 ## [0.7.0] - 2026-11-25
 ### Alpha Release
 
