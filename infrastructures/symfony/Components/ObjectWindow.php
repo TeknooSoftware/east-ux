@@ -42,6 +42,7 @@ use Teknoo\East\FoundationBundle\UX\Components\LiveTrait;
  * - The window props of `AbstractWindow` are redeclared as LiveProps, so a Live re-render keeps them, as `ListWindow`.
  * - A floating window (`floating`, a window loaded by the component renderer) is positioned over the page. `hidden` is
  *   writable: the browser shows the window by setting it to false when it opens it (`list-window-refresh`).
+ * - `title` is writable too: a window opened again takes the title of the link that opens it.
  *
  * @copyright   Copyright (c) EIRL Richard Déloge (https://deloge.io - richard@deloge.io)
  * @copyright   Copyright (c) SASU Teknoo Software (https://teknoo.software - contact@teknoo.software)
@@ -54,7 +55,7 @@ final class ObjectWindow extends AbstractWindow
     use LiveTrait;
     use DefaultActionTrait;
 
-    #[LiveProp]
+    #[LiveProp(writable: true)]
     public string $title = '';
 
     #[LiveProp]

@@ -74,10 +74,11 @@ export default class extends Controller {
             }
 
             // The Live window is already in the page (loaded before, or the window of the page of the link): it is
-            // reused, it opens itself on `window:open`
+            // reused, it opens itself on `window:open`. It keeps the props of its loading, but the title of this link,
+            // which may have changed, goes with the event
             if (existing) {
                 existing.addEventListener('window:opened', endWait, { once: true });
-                existing.dispatchEvent(new CustomEvent('window:open'));
+                existing.dispatchEvent(new CustomEvent('window:open', { detail: { title: props.title } }));
 
                 return;
             }
