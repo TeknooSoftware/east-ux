@@ -16,6 +16,8 @@ export default class extends Controller {
         component: String,
         title: String,
         props: { type: Object, default: {} },
+        // The LiveProps that the window takes each time this link opens it, also when it is already in the page
+        state: { type: Object, default: {} },
         // A link set by the server, which only triggers the opening: its window opens when the link connects
         autoOpen: { type: Boolean, default: false },
     }
@@ -102,13 +104,14 @@ export default class extends Controller {
             if (this.titleValue) {
                 props.title = this.titleValue;
             }
+            const state = this.stateValue;
 
             // The Live window is already in the page (loaded before, or the window of the page of the link): it is
-            // reused, it opens itself on `window:open`. It keeps the props of its loading, but the title of this link,
-            // which may have changed, goes with the event
+            // reused, it opens itself on `window:open`. It keeps the props of its loading, but the title and the state
+            // of this link, which may have changed, go with the event
             if (existing) {
                 existing.addEventListener('window:opened', endWait, { once: true });
-                existing.dispatchEvent(new CustomEvent('window:open', { detail: { title: props.title } }));
+                existing.dispatchEvent(new CustomEvent('window:open', { detail: { title: props.title, state } }));
 
                 return;
             }
@@ -159,7 +162,7 @@ export default class extends Controller {
             // The Live window opens itself: its re-render runs the recipe of `originalPath`, then it dispatches
             // `window:opened`, listened before
             windowElement.addEventListener('window:opened', endWait, { once: true });
-            windowElement.dispatchEvent(new CustomEvent('window:open'));
+            windowElement.dispatchEvent(new CustomEvent('window:open', { detail: { state } }));
         } catch (error) {
             console.error('Error loading the window:', error);
 

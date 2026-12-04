@@ -6,6 +6,8 @@
 #### Evolutions
 - `window-dynamic-loader`: the value `auto-open` opens the window of a link when the link connects, so a server render
   can open a window which a worker or a tool asked for. A failure never leaves the page.
+- `window-dynamic-loader`: the value `state` gives LiveProp values to the window at each opening, also when it is
+  already in the page, for the names in its attribute `data-east-ux-state-writable`.
 
 ## [0.7.1] - 2026-11-26
 ### Alpha Release

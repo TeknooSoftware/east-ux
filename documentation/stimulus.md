@@ -151,6 +151,8 @@ Values:
 - `component`: the name of the component to render (`ListWindow`, `FormWindow`, `ObjectWindow`, ...);
 - `title`: the title of the window, added to the props when it is not empty (it replaces a `title` of `props`);
 - `props` (`{}`): the props of the component, a JSON object; its `windowId` names the window in the page;
+- `state` (`{}`): LiveProp values, a JSON object, that the window takes each time the link opens it, see
+  [State of the window](#state-of-the-window);
 - `auto-open` (`false`): the link is a trigger set by the server, and its window opens when the controller connects,
   see [Opening from the server](#opening-from-the-server).
 
@@ -174,8 +176,8 @@ Values:
   equal to `formPath`.
 - If the page already holds the Live window (a window loaded before, or the window of the page of the link), nothing
   is loaded: it gets `window:open` and opens itself. The window keeps the props of its loading, but the event carries
-  the `title` of these props in `detail.title`, which [`list-window-refresh`](#list-window-refresh) gives to the
-  window.
+  the `title` of these props in `detail.title`, and the `state` value in `detail.state`, which
+  [`list-window-refresh`](#list-window-refresh) gives to the window.
 - Otherwise it `POST`s the JSON body `{"component": <component>, "props": <props>}` to the `url` value with the headers
   `Content-Type: application/json` and `X-Requested-With: XMLHttpRequest`, appends the returned HTML at the end of
   `#dynamic-modals`, and takes the `[data-form-window]` element it appended. It waits one frame
@@ -201,6 +203,27 @@ Values:
 
 `form-window-dynamic-loader` stays for the "New" and "Edit" buttons: it builds the props of a `FormWindow` from its
 values and shows an `alert()` on failure.
+
+#### State of the window
+
+The props of the link are those of the loading: a window already in the page keeps them. A link which must also show
+something precise in the window, such as a tab or an object, gives it in `state`, applied at each opening, to a new
+window and to a window already in the page:
+
+```twig
+<a href="{{ path('app_project', {'id': project.id}) }}"
+   data-controller="window-dynamic-loader"
+   data-window-dynamic-loader-url-value="{{ path('_teknoo_east_ux_component_render') }}"
+   data-window-dynamic-loader-component-value="ProjectWindow"
+   data-window-dynamic-loader-props-value="{{ {'windowId': 'projects'}|json_encode }}"
+   data-window-dynamic-loader-state-value="{{ {'tab': 'jobs'}|json_encode }}"
+   data-action="click->window-dynamic-loader#open">{{ 'app.project.jobs'|trans }}</a>
+```
+
+The component declares each of these values as a writable LiveProp, and names them in the attribute
+`data-east-ux-state-writable` of its root element (`'data-east-ux-state-writable': 'tab'`). The value comes from the
+page, as any writable LiveProp: the recipe of the window checks it. Only `list-window-refresh` applies a state, a
+`FormWindow` ignores it.
 
 #### Opening from the server
 
@@ -281,6 +304,11 @@ re-rendered with its object on `list-window:refresh`, after a save in a `FormWin
   render: a window opened again takes the title of the link that opens it, such as the new name of a renamed object.
   An empty title changes nothing, and a window without this attribute keeps its title. A shown window keeps its title
   until it is opened again: `list-window:refresh` does not change it.
+- When `window:open` carries a state (`detail.state`, an object of LiveProp values), `open()` sets, before this render,
+  each of them whose name is in the attribute `data-east-ux-state-writable` of the root element, a list of names
+  separated by spaces. Any other name is ignored, as the whole state for a window without this attribute: Live refuses
+  the render of a window given a prop which is not writable. See
+  [State of the window](#state-of-the-window).
 
 ### window-close
 

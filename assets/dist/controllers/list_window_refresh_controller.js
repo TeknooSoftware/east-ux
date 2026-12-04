@@ -72,6 +72,15 @@ export default class extends Controller {
                 component.set('title', title);
             }
 
+            // The state of that link, only for the LiveProps that the window names in `data-east-ux-state-writable`:
+            // another name is ignored, Live would refuse the render
+            const writable = (this.element.getAttribute('data-east-ux-state-writable') ?? '').split(' ');
+            for (const [name, value] of Object.entries(event?.detail?.state ?? {})) {
+                if (writable.includes(name)) {
+                    component.set(name, value);
+                }
+            }
+
             // `hidden` is a writable LiveProp: the window is rendered shown by this render and the next ones. One
             // request: `set()` without re-render, then `render()`
             component.set('hidden', false);
