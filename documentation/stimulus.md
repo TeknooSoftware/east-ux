@@ -150,7 +150,11 @@ Values:
 - `url`: the URL of the component renderer (`path('_teknoo_east_ux_component_render')`), required;
 - `component`: the name of the component to render (`ListWindow`, `FormWindow`, `ObjectWindow`, ...);
 - `title`: the title of the window, added to the props when it is not empty (it replaces a `title` of `props`);
-- `props` (`{}`): the props of the component, a JSON object; its `windowId` names the window in the page.
+- `props` (`{}`): the props of the component, a JSON object; its `windowId` names the window in the page;
+- `state` (`{}`): LiveProp values, a JSON object, that the window takes each time the link opens it, see
+  [State of the window](#state-of-the-window);
+- `auto-open` (`false`): the link is a trigger set by the server, and its window opens when the controller connects,
+  see [Opening from the server](#opening-from-the-server).
 
 `open()` (bound to `click`):
 
@@ -172,8 +176,8 @@ Values:
   equal to `formPath`.
 - If the page already holds the Live window (a window loaded before, or the window of the page of the link), nothing
   is loaded: it gets `window:open` and opens itself. The window keeps the props of its loading, but the event carries
-  the `title` of these props in `detail.title`, which [`list-window-refresh`](#list-window-refresh) gives to the
-  window.
+  the `title` of these props in `detail.title`, and the `state` value in `detail.state`, which
+  [`list-window-refresh`](#list-window-refresh) gives to the window.
 - Otherwise it `POST`s the JSON body `{"component": <component>, "props": <props>}` to the `url` value with the headers
   `Content-Type: application/json` and `X-Requested-With: XMLHttpRequest`, appends the returned HTML at the end of
   `#dynamic-modals`, and takes the `[data-form-window]` element it appended. It waits one frame
@@ -199,6 +203,55 @@ Values:
 
 `form-window-dynamic-loader` stays for the "New" and "Edit" buttons: it builds the props of a `FormWindow` from its
 values and shows an `alert()` on failure.
+
+#### State of the window
+
+The props of the link are those of the loading: a window already in the page keeps them. A link which must also show
+something precise in the window, such as a tab or an object, gives it in `state`, applied at each opening, to a new
+window and to a window already in the page:
+
+```twig
+<a href="{{ path('app_project', {'id': project.id}) }}"
+   data-controller="window-dynamic-loader"
+   data-window-dynamic-loader-url-value="{{ path('_teknoo_east_ux_component_render') }}"
+   data-window-dynamic-loader-component-value="ProjectWindow"
+   data-window-dynamic-loader-props-value="{{ {'windowId': 'projects'}|json_encode }}"
+   data-window-dynamic-loader-state-value="{{ {'tab': 'jobs'}|json_encode }}"
+   data-action="click->window-dynamic-loader#open">{{ 'app.project.jobs'|trans }}</a>
+```
+
+The component declares each of these values as a writable LiveProp, and names them in the attribute
+`data-east-ux-state-writable` of its root element (`'data-east-ux-state-writable': 'tab'`). The value comes from the
+page, as any writable LiveProp: the recipe of the window checks it. Only `list-window-refresh` applies a state, a
+`FormWindow` ignores it.
+
+#### Opening from the server
+
+A window can be asked for by the server, not by a click: a tool of an agent, a worker, another tab. The server cannot
+click, and a Mercure message only carries the name of a method (see [window-reference](#window-reference)). So a Live
+window renders the link of the window to open, with `auto-open` set to true and the same values as the link of a menu
+entry, and the window opens when the link connects. The link is only a trigger: hide it (`hidden`), and render it in the
+one render that follows the request, so that the next render removes it and no other render opens the window again.
+
+```twig
+<a href="{{ path('app_about') }}" hidden
+   data-controller="window-dynamic-loader"
+   data-window-dynamic-loader-url-value="{{ path('_teknoo_east_ux_component_render') }}"
+   data-window-dynamic-loader-component-value="AboutWindow"
+   data-window-dynamic-loader-title-value="{{ 'app.about.title'|trans }}"
+   data-window-dynamic-loader-props-value="{{ props|json_encode }}"
+   data-window-dynamic-loader-auto-open-value="true">{{ 'app.about.title'|trans }}</a>
+```
+
+The window is loaded and opened as for a click (same request, same props, same cascade offset and wait cursor), except:
+
+- There is no click: no test of the button or of a modifier key, nothing to prevent, and no `data-action` to set.
+- A failure (see the last point of `open()`) never takes the page to the `href`: nobody asked for a navigation.
+  The error goes to `console.error()` and the wait cursor ends at once.
+- The Live window of the page which has the `windowId` gets `window:open` and opens again, also when the user closed
+  it. A window of the page which is not live is left alone: nothing happens.
+- The link opens its window once, when it connects. A link that stays in the page across the renders does not open it
+  again.
 
 ### The wait cursor
 
@@ -251,6 +304,11 @@ re-rendered with its object on `list-window:refresh`, after a save in a `FormWin
   render: a window opened again takes the title of the link that opens it, such as the new name of a renamed object.
   An empty title changes nothing, and a window without this attribute keeps its title. A shown window keeps its title
   until it is opened again: `list-window:refresh` does not change it.
+- When `window:open` carries a state (`detail.state`, an object of LiveProp values), `open()` sets, before this render,
+  each of them whose name is in the attribute `data-east-ux-state-writable` of the root element, a list of names
+  separated by spaces. Any other name is ignored, as the whole state for a window without this attribute: Live refuses
+  the render of a window given a prop which is not writable. See
+  [State of the window](#state-of-the-window).
 
 ### window-close
 
@@ -317,6 +375,28 @@ application that checks it itself. The listeners of a confirmation are bound to 
 (`hidden.bs.modal`): the confirm button is shared by every row, and a cancelled confirmation never deletes its row on a
 later confirmation. After a success or a redirection, the closest Live Component (`[data-controller~="live"]`, the
 `ListWindow`) is re-rendered.
+
+The controller dispatches two events on its element, which bubble:
+
+- `delete-item:deleted`, after a success or a redirection, before the re-render. `preventDefault()` on it skips the
+  re-render, for an application which does something else, such as closing the window of the deleted object
+  (`data-action="delete-item:deleted->window-close#close"`, `window-close` prevents the event);
+- `delete-item:cancelled`, when the modal is hidden without confirmation.
+
+With `data-delete-item-auto-open-value="true"`, the element is a trigger set by the server: a tool of an agent or a
+worker asked for the action, and the user must confirm it. The modal is shown when the controller connects, one frame
+after, so it can come with the same render as the trigger; nothing is sent before the user confirms. The trigger asks
+once, also when a Live re-render moves it, and a modal still shown is hidden when the trigger leaves the page. Hide the
+trigger (`hidden`), give it the modal whose message names what is concerned, and no `data-action`:
+
+```html
+<button type="button" hidden
+        data-controller="delete-item"
+        data-delete-item-auto-open-value="true"
+        data-delete-item-url-value="{{ path('app_item_delete', {'id': object.id}) }}"
+        data-delete-item-csrf-token-value="{{ csrf_token('app_delete_item') }}"
+        data-delete-item-modal-id-value="delete-asked-item"></button>
+```
 
 ### clipboard
 
