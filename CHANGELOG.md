@@ -8,6 +8,8 @@
   can open a window which a worker or a tool asked for. A failure never leaves the page.
 - `window-dynamic-loader`: the value `state` gives LiveProp values to the window at each opening, also when it is
   already in the page, for the names in its attribute `data-east-ux-state-writable`.
+- `delete-item`: the value `auto-open` shows the confirmation when the element connects, for an action which the server
+  asks the user to confirm. It dispatches `delete-item:deleted`, cancelable, and `delete-item:cancelled`.
 
 ## [0.7.1] - 2026-11-26
 ### Alpha Release

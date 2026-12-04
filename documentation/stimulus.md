@@ -376,6 +376,28 @@ application that checks it itself. The listeners of a confirmation are bound to 
 later confirmation. After a success or a redirection, the closest Live Component (`[data-controller~="live"]`, the
 `ListWindow`) is re-rendered.
 
+The controller dispatches two events on its element, which bubble:
+
+- `delete-item:deleted`, after a success or a redirection, before the re-render. `preventDefault()` on it skips the
+  re-render, for an application which does something else, such as closing the window of the deleted object
+  (`data-action="delete-item:deleted->window-close#close"`, `window-close` prevents the event);
+- `delete-item:cancelled`, when the modal is hidden without confirmation.
+
+With `data-delete-item-auto-open-value="true"`, the element is a trigger set by the server: a tool of an agent or a
+worker asked for the action, and the user must confirm it. The modal is shown when the controller connects, one frame
+after, so it can come with the same render as the trigger; nothing is sent before the user confirms. The trigger asks
+once, also when a Live re-render moves it, and a modal still shown is hidden when the trigger leaves the page. Hide the
+trigger (`hidden`), give it the modal whose message names what is concerned, and no `data-action`:
+
+```html
+<button type="button" hidden
+        data-controller="delete-item"
+        data-delete-item-auto-open-value="true"
+        data-delete-item-url-value="{{ path('app_item_delete', {'id': object.id}) }}"
+        data-delete-item-csrf-token-value="{{ csrf_token('app_delete_item') }}"
+        data-delete-item-modal-id-value="delete-asked-item"></button>
+```
+
 ### clipboard
 
 `copy()` writes the `text` value with `navigator.clipboard.writeText()` and gives a feedback on the button for two
