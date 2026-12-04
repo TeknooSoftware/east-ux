@@ -1,6 +1,6 @@
 # Teknoo Software - East UX - Change Log
 
-## [0.8.0] - Release pending
+## [0.8.0] - 2026-12-04
 ### Alpha Release
 
 #### Evolutions
