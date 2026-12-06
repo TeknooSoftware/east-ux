@@ -218,4 +218,16 @@ class ConfigurationTest extends TestCase
         $this->expectException(InvalidConfigurationException::class);
         $this->process([['unknown_key' => 'foo']]);
     }
+
+    public function testTheDefaultPaletteOfTheTheme(): void
+    {
+        $this->assertSame('normandie', $this->process([['theme' => ['palette' => 'normandie']]])['theme']['palette']);
+        $this->assertArrayNotHasKey('palette', $this->process([])['theme']);
+    }
+
+    public function testUnknownThemePaletteIsRejected(): void
+    {
+        $this->expectException(InvalidConfigurationException::class);
+        $this->process([['theme' => ['palette' => 'sepia']]]);
+    }
 }

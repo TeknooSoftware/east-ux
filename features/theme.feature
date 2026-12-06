@@ -55,3 +55,23 @@ Feature: Theme of the pages, chosen by the visitor
     Then the response status must be 415
     When I open the page "/home"
     Then the page must be rendered with the style "legacy" and the mode "auto"
+
+  Scenario: A visitor chooses the Normandie palette, then the neutral one again
+    When I choose the theme '{"palette": "normandie"}'
+    Then the response status must be 204
+    When I open the page "/home"
+    Then the page must have the classes "system-normandie" and the Bootstrap theme ""
+    When I choose the theme '{"style": "modern"}'
+    Then the response status must be 204
+    When I open the page "/home"
+    Then the page must have the classes "system-modern system-normandie" and the Bootstrap theme "light"
+    When I choose the theme '{"palette": "neutral"}'
+    Then the response status must be 204
+    When I open the page "/home"
+    Then the page must have the classes "system-modern" and the Bootstrap theme "light"
+
+  Scenario: An unknown palette is refused and changes nothing
+    When I choose the theme '{"palette": "sepia"}'
+    Then the response status must be 400
+    When I open the page "/home"
+    Then the page must have the classes "" and the Bootstrap theme ""

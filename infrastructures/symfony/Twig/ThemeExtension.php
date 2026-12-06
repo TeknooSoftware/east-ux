@@ -28,6 +28,7 @@ namespace Teknoo\East\UXBundle\Twig;
 use Symfony\Component\Routing\Exception\RouteNotFoundException;
 use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
 use Teknoo\East\UX\Contracts\Enum\Theme\Mode;
+use Teknoo\East\UX\Contracts\Enum\Theme\Palette;
 use Teknoo\East\UX\Contracts\Enum\Theme\Style;
 use Teknoo\East\UX\Object\DTO\Theme\ThemePreference;
 use Teknoo\East\UX\Service\ThemeService;
@@ -45,9 +46,11 @@ use const ENT_SUBSTITUTE;
 /**
  * Twig functions of the System.css x Bootstrap theme, to use on `<html>` and in `<head>`:
  * - `east_ux_theme()`: the theme preference of the visitor (`ThemePreference`),
- * - `east_ux_theme_class(style, mode)`: the class of `<html>` (`system-modern` or an empty string),
- * - `east_ux_theme_attributes(style, mode, url)`: the attributes of `<html>`: `data-bs-theme` and the `theme` Stimulus
- *   controller with its values (style, mode, storage and the URL notified of the changes),
+ * - `east_ux_theme_class(style, mode, palette)`: the classes of `<html>` (`system-modern`, `system-normandie`, both or
+ *   an empty string),
+ * - `east_ux_theme_attributes(style, mode, url, palette)`: the attributes of `<html>`: `data-bs-theme` and the `theme`
+ *   Stimulus controller with its values (style, mode, palette when it is not the neutral one, storage and the URL
+ *   notified of the changes),
  * - `east_ux_theme_script(nonce)`: an inline script, to put in `<head>`, resolving the `auto` mode from
  *   `prefers-color-scheme` and, with the `browser` storage, applying the choice kept in the localStorage, before the
  *   first paint.
@@ -78,6 +81,7 @@ class ThemeExtension extends AbstractExtension
     private const string SCRIPT = <<<'JS'
         (function (root) {
             var data = root.dataset, style = data.themeStyleValue, mode = data.themeModeValue;
+            var palette = data.themePaletteValue || 'neutral';
             if ('browser' === data.themeStorageValue) {
                 try {
                     var key = data.themeStorageKeyValue || 'east-ux-theme';
@@ -89,11 +93,16 @@ class ThemeExtension extends AbstractExtension
                     if ('light' === storedMode || 'dark' === storedMode || 'auto' === storedMode) {
                         mode = data.themeModeValue = storedMode;
                     }
+                    var storedPalette = localStorage.getItem(key + ':palette');
+                    if ('neutral' === storedPalette || 'normandie' === storedPalette) {
+                        palette = data.themePaletteValue = storedPalette;
+                    }
                 } catch (e) {}
             }
             var media = window.matchMedia ? window.matchMedia('(prefers-color-scheme: dark)') : null;
             var dark = 'dark' === mode || ('auto' === mode && !!media && media.matches);
             root.classList.toggle('system-modern', 'modern' === style);
+            root.classList.toggle('system-normandie', 'normandie' === palette);
             if (dark) {
                 root.setAttribute('data-bs-theme', 'dark');
             } else if ('modern' === style) {
@@ -122,19 +131,34 @@ class ThemeExtension extends AbstractExtension
         ];
     }
 
-    public function getPreference(Style|string|null $style = null, Mode|string|null $mode = null): ThemePreference
-    {
+    public function getPreference(
+        Style|string|null $style = null,
+        Mode|string|null $mode = null,
+        Palette|string|null $palette = null,
+    ): ThemePreference {
         $preference = $this->themeService->getPreference();
 
-        return $preference->with(
-            style: is_string($style) ? Style::tryFrom($style) : $style,
-            mode: is_string($mode) ? Mode::tryFrom($mode) : $mode,
-        );
+        if (is_string($style)) {
+            $style = Style::tryFrom($style);
+        }
+
+        if (is_string($mode)) {
+            $mode = Mode::tryFrom($mode);
+        }
+
+        if (is_string($palette)) {
+            $palette = Palette::tryFrom($palette);
+        }
+
+        return $preference->with(style: $style, mode: $mode, palette: $palette);
     }
 
-    public function getClass(Style|string|null $style = null, Mode|string|null $mode = null): string
-    {
-        return $this->themeService->getHtmlClass($this->getPreference($style, $mode));
+    public function getClass(
+        Style|string|null $style = null,
+        Mode|string|null $mode = null,
+        Palette|string|null $palette = null,
+    ): string {
+        return $this->themeService->getHtmlClass($this->getPreference($style, $mode, $palette));
     }
 
     private function getUpdateUrl(): ?string
@@ -160,8 +184,9 @@ class ThemeExtension extends AbstractExtension
         Style|string|null $style = null,
         Mode|string|null $mode = null,
         ?string $url = null,
+        Palette|string|null $palette = null,
     ): string {
-        $preference = $this->getPreference($style, $mode);
+        $preference = $this->getPreference($style, $mode, $palette);
 
         $attributes = [];
         $bootstrapTheme = $this->themeService->getBootstrapTheme($preference);
@@ -172,6 +197,11 @@ class ThemeExtension extends AbstractExtension
         $attributes['data-controller'] = self::CONTROLLER;
         $attributes['data-theme-style-value'] = $preference->style->value;
         $attributes['data-theme-mode-value'] = $preference->mode->value;
+        // The neutral palette is the default value of the controller
+        if (Palette::Neutral !== $preference->palette) {
+            $attributes['data-theme-palette-value'] = $preference->palette->value;
+        }
+
         $attributes['data-theme-storage-value'] = $this->storage;
 
         $url ??= $this->getUpdateUrl();

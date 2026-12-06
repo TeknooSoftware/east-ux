@@ -31,6 +31,7 @@ use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Teknoo\East\UX\Contracts\Enum\Theme\Mode;
+use Teknoo\East\UX\Contracts\Enum\Theme\Palette;
 use Teknoo\East\UX\Contracts\Enum\Theme\Style;
 use Teknoo\East\UX\Contracts\Theme\ThemePreferenceStorageInterface;
 use Teknoo\East\UX\Object\DTO\Theme\ThemePreference;
@@ -181,6 +182,38 @@ class ThemePreferenceUpdaterTest extends TestCase
 
             $this->assertSame(Response::HTTP_BAD_REQUEST, $response->getStatusCode(), $content);
             $this->assertSame('Invalid mode', $response->getContent());
+        }
+
+        $this->assertSame([], $this->saved);
+    }
+
+    public function testUpdateOnlyThePalette(): void
+    {
+        $response = $this->buildController(new ThemePreference(Style::Modern, Mode::Dark))(
+            $this->buildRequest((string) json_encode(['palette' => 'normandie'])),
+        );
+
+        $this->assertSame(Response::HTTP_NO_CONTENT, $response->getStatusCode());
+        $this->assertEquals([new ThemePreference(Style::Modern, Mode::Dark, Palette::Normandie)], $this->saved);
+    }
+
+    public function testThePaletteIsKeptWhenTheModeChanges(): void
+    {
+        $response = $this->buildController(new ThemePreference(Style::Modern, Mode::Dark, Palette::Normandie))(
+            $this->buildRequest((string) json_encode(['mode' => 'light'])),
+        );
+
+        $this->assertSame(Response::HTTP_NO_CONTENT, $response->getStatusCode());
+        $this->assertEquals([new ThemePreference(Style::Modern, Mode::Light, Palette::Normandie)], $this->saved);
+    }
+
+    public function testRefuseAnInvalidPalette(): void
+    {
+        foreach (['{"palette": "sepia"}', '{"palette": null}', '{"style": "modern", "palette": 1}'] as $content) {
+            $response = $this->buildController()($this->buildRequest($content));
+
+            $this->assertSame(Response::HTTP_BAD_REQUEST, $response->getStatusCode(), $content);
+            $this->assertSame('Invalid palette', $response->getContent());
         }
 
         $this->assertSame([], $this->saved);

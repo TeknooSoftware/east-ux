@@ -43,7 +43,7 @@ never re-implements them. Its only step, `CreateWindowReference`, creates the re
     - menu: `Contracts/Menu/` (`MenuGeneratorInterface`), `Contracts/Enum/Menu/` (`Location`, `Sorting`),
       `Object/DTO/Menu/` (`MenuSection`, `MenuItem`, `MenuWindow`), `Service/MenuService`,
       `Service/Menu/ThemeMenuGenerator`;
-    - theme: `Contracts/Enum/Theme/` (`Style`, `Mode`), `Contracts/Theme/ThemePreferenceStorageInterface`,
+    - theme: `Contracts/Enum/Theme/` (`Style`, `Mode`, `Palette`), `Contracts/Theme/ThemePreferenceStorageInterface`,
       `Object/DTO/Theme/ThemePreference`, `Service/ThemeService`;
     - window references: `Object/DTO/Window/WindowReference`, `Contracts/Window/WindowMethodPublisherInterface`,
       `Contracts/Recipe/Step/CreateWindowReferenceInterface`.
@@ -122,7 +122,7 @@ All verification must be performed via the provided `Makefile`.
 - **Stimulus**: user-facing texts and protocol names are values with an English default; identifiers are the short
   names declared in `assets/package.json`. The selector of the shown floating windows is written in
   `window_dynamic_loader_controller.js` and `leave_confirm_controller.js`: change the two together.
-- **Theme**: the rendering of a preference on `<html>` (class `system-modern`, `data-bs-theme`) is written three
-  times, in `ThemeService`, in the inline script of `ThemeExtension` and in `theme_controller.js`: change the three
+- **Theme**: the rendering of a preference on `<html>` (classes `system-modern` and `system-normandie`,
+  `data-bs-theme`) is written three times, in `ThemeService`, in the inline script of `ThemeExtension` and in `theme_controller.js`: change the three
   together. The keys `teknoo.east.ux.theme_switcher.*` used by `ThemeMenuGenerator` must stay in
   `ThemeSwitcher.html.twig`, since the kernel test matches the catalogue with the keys of the templates.
