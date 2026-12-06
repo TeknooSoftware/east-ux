@@ -31,6 +31,7 @@ use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Symfony\Contracts\Service\ResetInterface;
 use Teknoo\East\UX\Contracts\Enum\Theme\Mode;
+use Teknoo\East\UX\Contracts\Enum\Theme\Palette;
 use Teknoo\East\UX\Contracts\Enum\Theme\Style;
 use Teknoo\East\UX\Contracts\Theme\ThemePreferenceStorageInterface;
 use Teknoo\East\UX\Object\DTO\Theme\ThemePreference;
@@ -182,6 +183,53 @@ class ThemeServiceTest extends TestCase
     {
         $service = new ThemeService();
         $preference = new ThemePreference($style, $mode);
+
+        $this->assertSame($class, $service->getHtmlClass($preference));
+        $this->assertSame($bootstrapTheme, $service->getBootstrapTheme($preference));
+    }
+
+    public function testTheDefaultPaletteIsNeutral(): void
+    {
+        $this->assertSame(Palette::Neutral, new ThemePreference()->palette);
+    }
+
+    public function testWithKeepsOrChangesThePalette(): void
+    {
+        $preference = new ThemePreference(Style::Modern, Mode::Dark, Palette::Normandie);
+
+        $this->assertEquals($preference, $preference->with());
+        $this->assertEquals(
+            new ThemePreference(Style::Legacy, Mode::Dark, Palette::Normandie),
+            $preference->with(style: Style::Legacy),
+        );
+        $this->assertEquals(
+            new ThemePreference(Style::Modern, Mode::Dark, Palette::Neutral),
+            $preference->with(palette: Palette::Neutral),
+        );
+    }
+
+    /**
+     * @return iterable<string, array{Style, Mode, string, string|null}>
+     */
+    public static function normandieRenderingProvider(): iterable
+    {
+        yield 'legacy light' => [Style::Legacy, Mode::Light, 'system-normandie', null];
+        yield 'legacy dark' => [Style::Legacy, Mode::Dark, 'system-normandie', 'dark'];
+        yield 'legacy auto' => [Style::Legacy, Mode::Auto, 'system-normandie', null];
+        yield 'modern light' => [Style::Modern, Mode::Light, 'system-modern system-normandie', 'light'];
+        yield 'modern dark' => [Style::Modern, Mode::Dark, 'system-modern system-normandie', 'dark'];
+        yield 'modern auto' => [Style::Modern, Mode::Auto, 'system-modern system-normandie', 'light'];
+    }
+
+    #[DataProvider('normandieRenderingProvider')]
+    public function testRenderingOfTheNormandiePalette(
+        Style $style,
+        Mode $mode,
+        string $class,
+        ?string $bootstrapTheme,
+    ): void {
+        $service = new ThemeService();
+        $preference = new ThemePreference($style, $mode, Palette::Normandie);
 
         $this->assertSame($class, $service->getHtmlClass($preference));
         $this->assertSame($bootstrapTheme, $service->getBootstrapTheme($preference));

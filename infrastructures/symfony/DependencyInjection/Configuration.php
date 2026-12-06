@@ -109,6 +109,10 @@ class Configuration implements ConfigurationInterface
                             ->values(['light', 'dark', 'auto'])
                             ->defaultValue('auto')
                         ->end()
+                        ->enumNode('palette')
+                            ->info('Default palette of the theme, neutral while the key is not set')
+                            ->values(['neutral', 'normandie'])
+                        ->end()
                         ->enumNode('storage')
                             ->info(
                                 'Storage of the choice of the visitor: session (sent to update_route) or browser '

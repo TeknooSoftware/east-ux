@@ -63,7 +63,7 @@ The identifiers must stay the ones of this page: the templates of the components
 | `window-drag`                | `window_drag_controller.js`                  | `startDrag`, `bringToFront` | -                   | -                                                                                                                 |
 | `delete-item`                | `delete_item_controller.js`                  | `delete`       | -                                | `url`, `modal-id`, `csrf-token`, `csrf-field` (`_token`), `csrf-header` (`X-CSRF-Token`)                         |
 | `clipboard`                  | `clipboard_controller.js`                    | `copy`         | -                                | `text`, `success-text` (`✓ Copied!`), `error-text` (`✗ Error`), `button-class` (`btn-primary`), `success-class` (`btn-success`), `error-class` (`btn-danger`) |
-| `theme`                      | `theme_controller.js`                        | `select`, `toggleStyle`, `toggleMode` | `option`, `menuOption` | `style` (`legacy`), `mode` (`auto`), `storage` (`session`), `url`, `storage-key` (`east-ux-theme`), `modern-class` (`system-modern`), `switching-class` (`east-ux-theme-switching`) |
+| `theme`                      | `theme_controller.js`                        | `select`, `toggleStyle`, `toggleMode`, `togglePalette` | `option`, `menuOption`, `switch` | `style` (`legacy`), `mode` (`auto`), `palette` (`neutral`), `storage` (`session`), `url`, `storage-key` (`east-ux-theme`), `modern-class` (`system-modern`), `normandie-class` (`system-normandie`), `switching-class` (`east-ux-theme-switching`) |
 | `leave-confirm`              | `leave_confirm_controller.js`                | `confirm`      | -                                | `modal-id`                                                                                                        |
 | `window-reference`           | `window_reference_controller.js`             | -              | -                                | `url`                                                                                                             |
 
@@ -415,12 +415,12 @@ place of the `button-class` value. Each class value may hold several classes sep
 ### theme
 
 Set on `<html>` by `east_ux_theme_attributes()`, with the values of the preference of the visitor. It switches the
-style (class `system-modern`) and the mode (`data-bs-theme`) of the System.css x Bootstrap theme without reloading the
-page. It keeps the choice in the localStorage (`browser` storage), sends it as JSON to the `url` value when it is set,
-and dispatches `theme:changed` on `<html>`. The buttons of `ThemeSwitcher` and of `ThemeMenuGenerator` call `select`
-with a `style` or `mode` param (`data-theme-mode-param="dark"`); they are its `option` targets (pressed buttons) and
-`menuOption` targets (checked menu entries). See
-[theme.md](theme.md#the-theme-controller).
+style (class `system-modern`), the mode (`data-bs-theme`) and the palette (class `system-normandie`) of the System.css x
+Bootstrap theme without reloading the page. It keeps the choice in the localStorage (`browser` storage), sends it as
+JSON to the `url` value when it is set, and dispatches `theme:changed` on `<html>`. The buttons of `ThemeSwitcher` and
+of `ThemeMenuGenerator` call `select` with a `style` or `mode` param (`data-theme-mode-param="dark"`); they are its
+`option` targets (pressed buttons) and `menuOption` targets (checked menu entries). A checkbox used as an on/off switch
+is a `switch` target. See [theme.md](theme.md#the-theme-controller).
 
 ### leave-confirm
 

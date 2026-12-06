@@ -30,6 +30,7 @@ use PHPUnit\Framework\TestCase;
 use Symfony\Component\Routing\Exception\RouteNotFoundException;
 use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
 use Teknoo\East\UX\Contracts\Enum\Theme\Mode;
+use Teknoo\East\UX\Contracts\Enum\Theme\Palette;
 use Teknoo\East\UX\Contracts\Enum\Theme\Style;
 use Teknoo\East\UX\Object\DTO\Theme\ThemePreference;
 use Teknoo\East\UX\Service\ThemeService;
@@ -232,5 +233,46 @@ class ThemeExtensionTest extends TestCase
             $html,
         );
         $this->assertStringEndsWith('</script></head>dark</html>', $html);
+    }
+
+    public function testRenderTheNormandiePalette(): void
+    {
+        $extension = $this->buildExtension(new ThemePreference(Style::Modern, Mode::Light, Palette::Normandie));
+
+        $this->assertSame('system-modern system-normandie', $extension->getClass());
+        $this->assertSame(
+            'data-bs-theme="light" data-controller="theme" data-theme-style-value="modern" '
+            . 'data-theme-mode-value="light" data-theme-palette-value="normandie" '
+            . 'data-theme-storage-value="session" data-theme-url-value="/east-ux/theme"',
+            $extension->renderAttributes(),
+        );
+    }
+
+    public function testThePaletteOfTheApplicationReplacesTheOneOfTheVisitor(): void
+    {
+        $extension = $this->buildExtension();
+
+        $this->assertSame('system-normandie', $extension->getClass(palette: 'normandie'));
+        $this->assertStringContainsString(
+            'data-theme-palette-value="normandie"',
+            $extension->renderAttributes(palette: Palette::Normandie),
+        );
+        $this->assertSame(Palette::Neutral, $extension->getPreference(palette: 'sepia')->palette);
+
+        $normandie = $this->buildExtension(new ThemePreference(palette: Palette::Normandie));
+        $this->assertSame(Palette::Normandie, $normandie->getPreference(palette: 'sepia')->palette);
+        $this->assertSame('', $normandie->getClass(palette: 'neutral'));
+        $this->assertStringNotContainsString('palette', $normandie->renderAttributes(palette: 'neutral'));
+    }
+
+    public function testTheScriptAppliesThePalette(): void
+    {
+        $script = $this->buildExtension()->renderScript();
+
+        $this->assertStringContainsString("localStorage.getItem(key + ':palette')", $script);
+        $this->assertStringContainsString(
+            "root.classList.toggle('system-normandie', 'normandie' === palette);",
+            $script,
+        );
     }
 }

@@ -29,6 +29,7 @@ use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Teknoo\East\UX\Contracts\Enum\Theme\Mode;
+use Teknoo\East\UX\Contracts\Enum\Theme\Palette;
 use Teknoo\East\UX\Contracts\Enum\Theme\Style;
 use Teknoo\East\UX\Service\ThemeService;
 
@@ -39,12 +40,13 @@ use function json_decode;
 
 /**
  * Controller receiving the theme chosen by the visitor (route `_teknoo_east_ux_theme_update`, `POST /theme`), sent by
- * the `theme` Stimulus controller as a JSON object with a `style` (`legacy`, `modern`) and/or a `mode` (`light`,
- * `dark`, `auto`), and saving it with `ThemeService` (in the session, or in the storage of the application).
+ * the `theme` Stimulus controller as a JSON object with a `style` (`legacy`, `modern`), a `mode` (`light`, `dark`,
+ * `auto`) and/or a `palette` (`neutral`, `normandie`), and saving it with `ThemeService` (in the session, or in the
+ * storage of the application).
  *
  * Only JSON bodies are accepted (415 otherwise): a cross-site form can not send one, and a cross-site script can not
- * send one without the consent of the application (CORS preflight). A body without style nor mode, or with an
- * invalid value, is refused (400). The response is a 204 without content.
+ * send one without the consent of the application (CORS preflight). A body without style, mode nor palette, or with
+ * an invalid value, is refused (400). The response is a 204 without content.
  *
  * It extends Symfony's `AbstractController`: East Foundation's router hands a route back to Symfony only for such a
  * controller.
@@ -68,7 +70,14 @@ class ThemePreferenceUpdater extends AbstractController
         }
 
         $data = json_decode($request->getContent(), true);
-        if (!is_array($data) || (!array_key_exists('style', $data) && !array_key_exists('mode', $data))) {
+        if (
+            !is_array($data)
+            || (
+                !array_key_exists('style', $data)
+                && !array_key_exists('mode', $data)
+                && !array_key_exists('palette', $data)
+            )
+        ) {
             return new Response('Missing style or mode', Response::HTTP_BAD_REQUEST);
         }
 
@@ -90,8 +99,19 @@ class ThemePreferenceUpdater extends AbstractController
             }
         }
 
+        $palette = null;
+        if (array_key_exists('palette', $data)) {
+            if (is_string($data['palette'])) {
+                $palette = Palette::tryFrom($data['palette']);
+            }
+
+            if (null === $palette) {
+                return new Response('Invalid palette', Response::HTTP_BAD_REQUEST);
+            }
+        }
+
         $this->themeService->update(
-            $this->themeService->getPreference()->with(style: $style, mode: $mode),
+            $this->themeService->getPreference()->with(style: $style, mode: $mode, palette: $palette),
         );
 
         return new Response('', Response::HTTP_NO_CONTENT);

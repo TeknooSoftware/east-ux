@@ -32,7 +32,9 @@ use Symfony\Component\DependencyInjection\ContainerBuilder;
 use Symfony\Component\DependencyInjection\Extension\Extension;
 use Symfony\Component\DependencyInjection\Extension\PrependExtensionInterface;
 use Symfony\Component\DependencyInjection\Loader\YamlFileLoader;
+use Symfony\Component\DependencyInjection\Reference;
 use Teknoo\East\UX\Contracts\Enum\Theme\Mode;
+use Teknoo\East\UX\Contracts\Enum\Theme\Palette;
 use Teknoo\East\UX\Contracts\Enum\Theme\Style;
 use Teknoo\East\UX\Contracts\Theme\ThemePreferenceStorageInterface;
 use Teknoo\East\UXBundle\Theme\SessionThemePreferenceStorage;
@@ -51,9 +53,9 @@ use function is_string;
  * - prepends `framework.asset_mapper.paths` with the `assets/dist` directory of the package, as
  *   `@teknoo/east-ux`, when AssetMapper is available (same guard as Symfony UX's own bundles),
  * - loads the services of the bundle and exposes its configuration as `teknoo_east_ux.*` parameters,
- * - builds the default theme preference from `theme.style` and `theme.mode`, and, with the `session` storage of the
- *   theme, aliases `ThemePreferenceStorageInterface` to `SessionThemePreferenceStorage` (an alias defined by the
- *   application wins, for example a storage in the account of the user).
+ * - builds the default theme preference from `theme.style`, `theme.mode` and `theme.palette`, and, with the `session`
+ *   storage of the theme, aliases `ThemePreferenceStorageInterface` to `SessionThemePreferenceStorage` (an alias
+ *   defined by the application wins, for example a storage in the account of the user).
  *
  * The Twig namespace `@TeknooEastUX` (templates/) and the translations (translations/, domain `east_ux`) are
  * registered by Symfony from the bundle's directory.
@@ -153,7 +155,7 @@ class TeknooEastUXExtension extends Extension implements PrependExtensionInterfa
          *         allow_unreferenced_components: bool,
          *         object_window: array{content_components: list<string>},
          *     },
-         *     theme: array{style: string, mode: string, storage: string, update_route: string},
+         *     theme: array{style: string, mode: string, palette?: string, storage: string, update_route: string},
          * } $config
          */
         $config = $this->processConfiguration($configuration, $configs);
@@ -177,10 +179,18 @@ class TeknooEastUXExtension extends Extension implements PrependExtensionInterfa
         $container->setParameter('teknoo_east_ux.theme.storage', $config['theme']['storage']);
         $container->setParameter('teknoo_east_ux.theme.update_route', $config['theme']['update_route']);
 
-        $container->getDefinition(self::THEME_DEFAULT_PREFERENCE)->setArguments([
+        $default = $container->getDefinition(self::THEME_DEFAULT_PREFERENCE);
+        $default->setArguments([
             Style::from($config['theme']['style']),
             Mode::from($config['theme']['mode']),
         ]);
+
+        if (isset($config['theme']['palette'])) {
+            $default->addArgument(Palette::from($config['theme']['palette']));
+            // The session storage needs the default palette to keep a visitor who takes another one
+            $container->getDefinition(SessionThemePreferenceStorage::class)
+                ->addArgument(new Reference(self::THEME_DEFAULT_PREFERENCE));
+        }
 
         if (self::THEME_SESSION_STORAGE === $config['theme']['storage']) {
             $container->setAlias(ThemePreferenceStorageInterface::class, SessionThemePreferenceStorage::class);

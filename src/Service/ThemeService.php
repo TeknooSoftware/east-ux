@@ -27,10 +27,13 @@ namespace Teknoo\East\UX\Service;
 
 use Symfony\Contracts\Service\ResetInterface;
 use Teknoo\East\UX\Contracts\Enum\Theme\Mode;
+use Teknoo\East\UX\Contracts\Enum\Theme\Palette;
 use Teknoo\East\UX\Contracts\Enum\Theme\Style;
 use Teknoo\East\UX\Contracts\Theme\ThemePreferenceStorageInterface;
 use Teknoo\East\UX\Object\DTO\Theme\ThemePreference;
 use Teknoo\Recipe\Promise\Promise;
+
+use function implode;
 
 /**
  * Theme service: the theme preference of the current visitor, read from the storage (or the default preference when
@@ -44,6 +47,8 @@ use Teknoo\Recipe\Promise\Promise;
  * | any    | Dark  | by the style    | `dark`          |
  * | any    | Auto  | by the style    | as `Light`, resolved by the browser from `prefers-color-scheme` |
  *
+ * The `Normandie` palette adds the class `system-normandie`, whatever the style and the mode.
+ *
  * The same rules are applied by the `theme` Stimulus controller and the script of `east_ux_theme_script()`.
  *
  * @copyright   Copyright (c) EIRL Richard Déloge (https://deloge.io - richard@deloge.io)
@@ -54,6 +59,8 @@ use Teknoo\Recipe\Promise\Promise;
 class ThemeService implements ResetInterface
 {
     public const string MODERN_CLASS = 'system-modern';
+
+    public const string NORMANDIE_CLASS = 'system-normandie';
 
     private ?ThemePreference $preference = null;
 
@@ -101,10 +108,16 @@ class ThemeService implements ResetInterface
 
     public function getHtmlClass(ThemePreference $preference): string
     {
-        return match ($preference->style) {
-            Style::Modern => self::MODERN_CLASS,
-            Style::Legacy => '',
+        $classes = match ($preference->style) {
+            Style::Modern => [self::MODERN_CLASS],
+            Style::Legacy => [],
         };
+
+        if (Palette::Normandie === $preference->palette) {
+            $classes[] = self::NORMANDIE_CLASS;
+        }
+
+        return implode(' ', $classes);
     }
 
     public function getBootstrapTheme(ThemePreference $preference): ?string
