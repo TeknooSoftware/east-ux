@@ -36,6 +36,7 @@ use Symfony\Component\DependencyInjection\Reference;
 use Symfony\UX\TwigComponent\DependencyInjection\TwigComponentExtension;
 use Symfony\Component\DependencyInjection\Compiler\MergeExtensionConfigurationPass;
 use Teknoo\East\UX\Contracts\Enum\Theme\Mode;
+use Teknoo\East\UX\Contracts\Enum\Theme\Palette;
 use Teknoo\East\UX\Contracts\Enum\Theme\Style;
 use Teknoo\East\UX\Contracts\Theme\ThemePreferenceStorageInterface;
 use Teknoo\East\UXBundle\Theme\SessionThemePreferenceStorage;
@@ -650,6 +651,23 @@ class TeknooEastUXExtensionTest extends TestCase
         // Without storage, the theme service renders the default preference
         $this->assertFalse(
             $container->hasAlias('Teknoo\\East\\UX\\Contracts\\Theme\\ThemePreferenceStorageInterface')
+        );
+    }
+
+    public function testLoadRegistersTheDefaultPaletteOfTheTheme(): void
+    {
+        $container = new ContainerBuilder();
+        $this->buildExtension()->load([['theme' => ['palette' => 'normandie']]], $container);
+
+        $this->assertSame(
+            [Style::Legacy, Mode::Auto, Palette::Normandie],
+            $container->getDefinition('teknoo.east.ux.theme.default_preference')->getArguments(),
+        );
+        // The session storage knows the default palette, to keep the choice of a visitor who takes another one
+        $this->assertEquals(
+            [new Reference('request_stack'), new Reference('teknoo.east.ux.theme.default_preference')],
+            $container->getDefinition('Teknoo\\East\\UXBundle\\Theme\\SessionThemePreferenceStorage')
+                ->getArguments(),
         );
     }
 

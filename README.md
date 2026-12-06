@@ -290,7 +290,8 @@ Theme
         <twig:ThemeSwitcher />
 ```
 
-`east_ux_theme_class()` writes `system-modern` for the modern style, and `east_ux_theme_attributes()` writes
+`east_ux_theme_class()` writes `system-modern` for the modern style and `system-normandie` for the Normandie palette,
+and `east_ux_theme_attributes()` writes
 `data-bs-theme` and the `theme` Stimulus controller with the preference of the visitor. `east_ux_theme_script()`
 resolves the `auto` mode from `prefers-color-scheme` before the first paint. The controller switches the theme without
 reloading the page and sends the choice to the server, or keeps it in the localStorage. An application can keep the

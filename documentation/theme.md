@@ -5,7 +5,9 @@ Apple System OS theme for Bootstrap 5.3, and everything a page needs to let its 
 
 - **the style**: `legacy`, the classic System OS rendering, or `modern`, the colourful "System Modern" rendering;
 - **the mode**: `light`, `dark` (the Night palette), or `auto`, which follows the `prefers-color-scheme` setting of the
-  browser.
+  browser;
+- **the palette**: `neutral`, the colours of the style, or `normandie`, the palette of Teknoo Software (Norman red,
+  gold, anthracite) for both styles, day and Night.
 
 The pieces:
 
@@ -25,7 +27,7 @@ The pieces:
 | `fonts/{ChicagoFLF,monaco,ChiKareGo2}.{woff,woff2}` | `@teknoo/east-ux/system-theme/fonts/...`                      |
 | `LICENSE`                                    | The MIT license of the theme                                         |
 
-The theme is an overlay of Bootstrap 5.3 (built for 5.3.8). Bootstrap itself is not shipped: the application provides
+The theme is an overlay of Bootstrap 5.3 (built for 5.3.9). Bootstrap itself is not shipped: the application provides
 it (an entry of its importmap), as for the components. Load the stylesheets in this order: Bootstrap, `east-ux.css`,
 the theme, then the stylesheet of the application.
 
@@ -73,6 +75,7 @@ teknoo_east_ux:
     theme:
         style: 'legacy'      # legacy | modern
         mode: 'auto'         # light | dark | auto
+        palette: 'neutral'   # neutral | normandie
         storage: 'session'   # session | browser
         update_route: '_teknoo_east_ux_theme_update'
 ```
@@ -81,6 +84,7 @@ teknoo_east_ux:
 |----------------------|----------------------------------|-------------------------------------------------------------------------|
 | `theme.style`        | `legacy`                         | Style rendered while the visitor has not chosen                         |
 | `theme.mode`         | `auto`                           | Mode rendered while the visitor has not chosen                          |
+| `theme.palette`      | not set (`neutral`)              | Palette rendered while the visitor has not chosen                       |
 | `theme.storage`      | `session`                        | `session`: the choice is sent to `update_route` and kept on the server; `browser`: the choice is kept in the localStorage |
 | `theme.update_route` | `_teknoo_east_ux_theme_update`   | Route receiving the choice with the `session` storage                   |
 
@@ -117,9 +121,9 @@ A page in the modern style and the dark mode is rendered as:
 
 | Function                                        | Renders                                                                  |
 |-------------------------------------------------|--------------------------------------------------------------------------|
-| `east_ux_theme()`                               | The `ThemePreference` of the visitor (`.style.value`, `.mode.value`), for the application's own conditions |
-| `east_ux_theme_class(style, mode)`              | `system-modern` for the modern style, an empty string otherwise          |
-| `east_ux_theme_attributes(style, mode, url)`    | `data-bs-theme` and the `theme` controller with its values (style, mode, storage, URL notified of the changes), escaped |
+| `east_ux_theme()`                               | The `ThemePreference` of the visitor (`.style.value`, `.mode.value`, `.palette.value`), for the application's own conditions |
+| `east_ux_theme_class(style, mode, palette)`     | `system-modern` for the modern style, `system-normandie` for the Normandie palette, both, or an empty string |
+| `east_ux_theme_attributes(style, mode, url, palette)` | `data-bs-theme` and the `theme` controller with its values (style, mode, palette unless neutral, storage, URL notified of the changes), escaped |
 | `east_ux_theme_script(nonce)`                   | An inline `<script>` that resolves the `auto` mode and, with the `browser` storage, applies the choice kept in the localStorage, before the first paint |
 
 - All the arguments are optional. Without them, the functions render the preference of the visitor (the stored one,
@@ -143,6 +147,8 @@ How a preference is rendered on `<html>` (`ThemeService`, the script and the con
 | any    | dark  | by the style    | `dark`                                                                  |
 | any    | auto  | by the style    | rendered as `light` by the server; the script and the controller set `dark` when the browser prefers a dark color scheme, and follow its changes |
 
+The `normandie` palette adds the class `system-normandie`, whatever the style and the mode.
+
 ## Switching the theme
 
 The `theme` controller is set on `<html>`, so a switch can be anywhere in the page. A switch is a button bound to its
@@ -153,6 +159,18 @@ The `theme` controller is set on `<html>`, so a switch can be anywhere in the pa
 <button type="button" data-action="click->theme#select" data-theme-style-param="modern" data-theme-target="option">Modern</button>
 <button type="button" data-action="click->theme#toggleMode">Day / Night</button>
 ```
+
+A checkbox can be an on/off switch of one of the three choices: it is a `switch` target, its param names the value which
+puts it on, and its `change` event is bound to `toggleStyle`, `toggleMode` or `togglePalette`. The controller checks it
+when this value is applied; the switch of `dark` follows the current appearance, also in the auto mode.
+
+```html
+<input type="checkbox" role="switch" data-theme-target="switch" data-theme-style-param="legacy" data-action="change->theme#toggleStyle">
+<input type="checkbox" role="switch" data-theme-target="switch" data-theme-mode-param="dark" data-action="change->theme#toggleMode">
+<input type="checkbox" role="switch" data-theme-target="switch" data-theme-palette-param="normandie" data-action="change->theme#togglePalette">
+```
+
+`ThemeSwitcher` and `ThemeMenuGenerator` offer the modes and the styles, not the palette.
 
 The `option` targets get the class `active` and `aria-pressed="true"` when their value is the current one. The
 `menuOption` targets, for the entries of a menu (`role="menuitemradio"`), get `aria-checked="true"` instead, which
@@ -226,18 +244,20 @@ The labels are keys of the `east_ux` domain (`teknoo.east.ux.theme_switcher.*`, 
 
 ### In the session (`storage: session`)
 
-On each change, the controller sends `POST <url>` with the JSON body `{"style": "modern", "mode": "dark"}` and the
-headers `Content-Type: application/json` and `X-Requested-With: XMLHttpRequest`. The body may also carry only one of
-the two values. The controller `ThemePreferenceUpdater` saves the choice with `ThemeService`:
+On each change, the controller sends `POST <url>` with the JSON body
+`{"style": "modern", "mode": "dark", "palette": "neutral"}` and the headers `Content-Type: application/json` and
+`X-Requested-With: XMLHttpRequest`. The body may also carry only some of the three values. The controller
+`ThemePreferenceUpdater` saves the choice with `ThemeService`:
 
 - `204` when the choice is saved;
-- `400` when the body has neither style nor mode, or has an invalid value;
+- `400` when the body has neither style, mode nor palette, or has an invalid value;
 - `415` when the body is not JSON. A cross-site form cannot send a JSON body, and a cross-site script needs the
   consent of the application (CORS preflight), so the endpoint needs no CSRF token.
 
 `Teknoo\East\UXBundle\Theme\SessionThemePreferenceStorage` keeps the choice in the session, under
 `teknoo_east_ux_theme`. It reads the session only when the request comes with an existing session, so rendering a
-page never starts one.
+page never starts one. The palette is written when it is not the neutral one, or when `theme.palette` configures
+another; a value without palette takes the configured one.
 
 ### In the storage of the application
 
@@ -307,14 +327,15 @@ services:
 
 ### In the browser (`storage: browser`)
 
-The choice is kept in the localStorage of the browser, under `east-ux-theme:style` and `east-ux-theme:mode`. The
+The choice is kept in the localStorage of the browser, under `east-ux-theme:style`, `east-ux-theme:mode` and
+`east-ux-theme:palette`. The
 script of `east_ux_theme_script()` applies it before the first paint, and the open tabs of the application follow a
 change made in one of them. Nothing is sent to the server, unless:
 
 - the `url` argument of `east_ux_theme_attributes()` names an endpoint of the application, which then receives the
   same JSON body as the session endpoint;
 - or the application listens to the `theme:changed` event, dispatched on `<html>` after each change with
-  `{style, mode}` in its `detail`:
+  `{style, mode, palette}` in its `detail`:
 
 ```js
 document.documentElement.addEventListener('theme:changed', (event) => {
@@ -330,7 +351,7 @@ latest choice of the device).
 
 | Values (default)                                               | Actions                              | Targets  | Event           |
 |----------------------------------------------------------------|--------------------------------------|----------|-----------------|
-| `style` (`legacy`), `mode` (`auto`), `storage` (`session`), `url`, `storage-key` (`east-ux-theme`), `modern-class` (`system-modern`), `switching-class` (`east-ux-theme-switching`) | `select` (params `style`, `mode`), `toggleStyle`, `toggleMode` | `option`, `menuOption` | `theme:changed` |
+| `style` (`legacy`), `mode` (`auto`), `palette` (`neutral`), `storage` (`session`), `url`, `storage-key` (`east-ux-theme`), `modern-class` (`system-modern`), `normandie-class` (`system-normandie`), `switching-class` (`east-ux-theme-switching`) | `select` (params `style`, `mode`, `palette`), `toggleStyle`, `toggleMode`, `togglePalette` | `option`, `menuOption`, `switch` | `theme:changed` |
 
 - `select` changes the style and/or the mode given as params. `toggleStyle` switches between legacy and modern.
   `toggleMode` switches between light and dark; from the auto mode, it switches to the opposite of the current

@@ -34,6 +34,7 @@ use Symfony\Component\HttpFoundation\RequestStack;
 use Symfony\Component\HttpFoundation\Session\Session;
 use Symfony\Component\HttpFoundation\Session\Storage\MockArraySessionStorage;
 use Teknoo\East\UX\Contracts\Enum\Theme\Mode;
+use Teknoo\East\UX\Contracts\Enum\Theme\Palette;
 use Teknoo\East\UX\Contracts\Enum\Theme\Style;
 use Teknoo\East\UX\Contracts\Theme\ThemePreferenceStorageInterface;
 use Teknoo\East\UX\Object\DTO\Theme\ThemePreference;
@@ -189,5 +190,74 @@ class SessionThemePreferenceStorageTest extends TestCase
 
         new SessionThemePreferenceStorage($this->buildRequestStack())
             ->save(new ThemePreference(Style::Legacy, Mode::Light));
+    }
+
+    public function testSaveThePaletteOfTheVisitor(): void
+    {
+        $session = new Session(new MockArraySessionStorage());
+        $storage = new SessionThemePreferenceStorage($this->buildRequestStack($session, false));
+
+        $storage->save(new ThemePreference(Style::Modern, Mode::Light, Palette::Normandie));
+
+        $this->assertSame(
+            ['style' => 'modern', 'mode' => 'light', 'palette' => 'normandie'],
+            $session->get('teknoo_east_ux_theme'),
+        );
+    }
+
+    public function testSaveTheNeutralPaletteWhenTheDefaultIsAnother(): void
+    {
+        $session = new Session(new MockArraySessionStorage());
+        $storage = new SessionThemePreferenceStorage(
+            $this->buildRequestStack($session, false),
+            new ThemePreference(palette: Palette::Normandie),
+        );
+
+        $storage->save(new ThemePreference(Style::Modern, Mode::Light, Palette::Neutral));
+
+        $this->assertSame(
+            ['style' => 'modern', 'mode' => 'light', 'palette' => 'neutral'],
+            $session->get('teknoo_east_ux_theme'),
+        );
+    }
+
+    public function testLoadTheStoredPalette(): void
+    {
+        foreach (['neutral' => Palette::Neutral, 'normandie' => Palette::Normandie] as $value => $palette) {
+            $this->loaded = null;
+
+            $session = new Session(new MockArraySessionStorage());
+            $session->set('teknoo_east_ux_theme', ['style' => 'modern', 'mode' => 'dark', 'palette' => $value]);
+
+            $this->load(new SessionThemePreferenceStorage($this->buildRequestStack($session)));
+
+            $this->assertEquals(new ThemePreference(Style::Modern, Mode::Dark, $palette), $this->loaded);
+        }
+    }
+
+    public function testAChoiceWithoutAValidPaletteTakesTheDefaultOne(): void
+    {
+        foreach (
+            [
+                ['style' => 'modern', 'mode' => 'dark'],
+                ['style' => 'modern', 'mode' => 'dark', 'palette' => 'sepia'],
+                ['style' => 'modern', 'mode' => 'dark', 'palette' => 42],
+            ] as $value
+        ) {
+            $this->loaded = null;
+
+            $session = new Session(new MockArraySessionStorage());
+            $session->set('teknoo_east_ux_theme', $value);
+
+            $this->load(new SessionThemePreferenceStorage(
+                $this->buildRequestStack($session),
+                new ThemePreference(palette: Palette::Normandie),
+            ));
+
+            $this->assertEquals(
+                new ThemePreference(Style::Modern, Mode::Dark, Palette::Normandie),
+                $this->loaded,
+            );
+        }
     }
 }

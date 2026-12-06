@@ -1,5 +1,15 @@
 # Teknoo Software - East UX - Change Log
 
+## [0.9.0] - 2026-12-06
+### Alpha Release
+
+#### Evolutions
+- System.css x Bootstrap theme updated: the Normandie palette (Norman red, gold, anthracite) for both styles, day and
+  Night. The theme is now built for Bootstrap 5.3.9.
+- Theme preference: a palette (`neutral`, `normandie`), with the key `theme.palette`, kept like the style and the mode.
+  The `theme` controller also sends `palette` to the endpoint of the choice.
+- `theme` controller: the action `togglePalette` and the target `switch`, a checkbox following the applied value.
+
 ## [0.8.0] - 2026-12-04
 ### Alpha Release
 

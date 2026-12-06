@@ -26,11 +26,12 @@ declare(strict_types=1);
 namespace Teknoo\East\UX\Object\DTO\Theme;
 
 use Teknoo\East\UX\Contracts\Enum\Theme\Mode;
+use Teknoo\East\UX\Contracts\Enum\Theme\Palette;
 use Teknoo\East\UX\Contracts\Enum\Theme\Style;
 
 /**
- * Data transfer object for the theme preference of a visitor: the style and the mode of the System.css x Bootstrap
- * theme. `with()` returns a copy with the given values changed.
+ * Data transfer object for the theme preference of a visitor: the style, the mode and the palette of the System.css x
+ * Bootstrap theme. `with()` returns a copy with the given values changed.
  *
  * @copyright   Copyright (c) EIRL Richard Déloge (https://deloge.io - richard@deloge.io)
  * @copyright   Copyright (c) SASU Teknoo Software (https://teknoo.software - contact@teknoo.software)
@@ -42,14 +43,16 @@ readonly class ThemePreference
     public function __construct(
         public Style $style = Style::Legacy,
         public Mode $mode = Mode::Auto,
+        public Palette $palette = Palette::Neutral,
     ) {
     }
 
-    public function with(?Style $style = null, ?Mode $mode = null): self
+    public function with(?Style $style = null, ?Mode $mode = null, ?Palette $palette = null): self
     {
         return new self(
             style: $style ?? $this->style,
             mode: $mode ?? $this->mode,
+            palette: $palette ?? $this->palette,
         );
     }
 }
