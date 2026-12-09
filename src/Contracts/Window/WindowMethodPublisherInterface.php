@@ -28,8 +28,8 @@ namespace Teknoo\East\UX\Contracts\Window;
 use Teknoo\East\UX\Object\DTO\Window\WindowReference;
 
 /**
- * To ask an opened window to run one of the methods of its reference. Only the name of the method is sent, never
- * business data: the window reads what it needs itself. A method missing from the reference is refused.
+ * To ask an opened window to run one of the methods of its reference. Only the name of the method and its arguments
+ * are sent, never business data: the window reads what it needs itself. A method missing from the reference is refused.
  *
  * @copyright   Copyright (c) EIRL Richard Déloge (https://deloge.io - richard@deloge.io)
  * @copyright   Copyright (c) SASU Teknoo Software (https://teknoo.software - contact@teknoo.software)
@@ -38,5 +38,13 @@ use Teknoo\East\UX\Object\DTO\Window\WindowReference;
  */
 interface WindowMethodPublisherInterface
 {
-    public function publish(WindowReference $windowReference, string $method): WindowMethodPublisherInterface;
+    /**
+     * @param array<string, mixed> $arguments the arguments of the Live action, JSON-serialisable, sent in the body of
+     *     its Live request, where the recipe of the window reads them
+     */
+    public function publish(
+        WindowReference $windowReference,
+        string $method,
+        array $arguments = [],
+    ): WindowMethodPublisherInterface;
 }

@@ -228,10 +228,11 @@ page, as any writable LiveProp: the recipe of the window checks it. Only `list-w
 #### Opening from the server
 
 A window can be asked for by the server, not by a click: a tool of an agent, a worker, another tab. The server cannot
-click, and a Mercure message only carries the name of a method (see [window-reference](#window-reference)). So a Live
-window renders the link of the window to open, with `auto-open` set to true and the same values as the link of a menu
-entry, and the window opens when the link connects. The link is only a trigger: hide it (`hidden`), and render it in the
-one render that follows the request, so that the next render removes it and no other render opens the window again.
+click, and a Mercure message only carries the name of a method and its arguments (see
+[window-reference](#window-reference)). So a Live window renders the link of the window to open, with `auto-open` set
+to true and the same values as the link of a menu entry, and the window opens when the link connects. The link is
+only a trigger: hide it (`hidden`), and render it in the one render that follows the request, so that the next render
+removes it and no other render opens the window again.
 
 ```twig
 <a href="{{ path('app_about') }}" hidden
@@ -464,9 +465,9 @@ Values:
 Added to a Live window with a reference by `WindowReferenceAttributesSubscriber`, not by a template, with its `url`
 value, the subscription URL of the Mercure topic of the window. Without `url`, nothing is subscribed.
 
-- It opens an `EventSource` on `connect()` and closes it on `disconnect()`. A message is the name of a method, run with
-  `component.action()`.
-- The calls run one at a time, the same method waiting once. Two actions sent together would leave as one `_batch`
+- It opens an `EventSource` on `connect()` and closes it on `disconnect()`. A message is the name of a method, or the
+  JSON object `{"method": ..., "arguments": {...}}`, run with `component.action(method, arguments)`.
+- The calls run one at a time, the same message waiting once. Two actions sent together would leave as one `_batch`
   request, which the East bridge does not run: a `close` in a burst would be lost.
 - A window with `d-none` ignores its messages: a window closed by the user stays closed, it is rendered again when it
   is opened.

@@ -38,7 +38,7 @@ use Teknoo\East\UXBundle\Components\ListWindow;
 use Teknoo\East\UXBundle\Mercure\WindowMethodPublisher;
 
 /**
- * Publication of the name of a method of a window on the Mercure topic of its reference.
+ * Publication of the name of a method of a window, and its arguments, on the Mercure topic of its reference.
  *
  * @copyright   Copyright (c) EIRL Richard Déloge (https://deloge.io - richard@deloge.io)
  * @copyright   Copyright (c) SASU Teknoo Software (https://teknoo.software - contact@teknoo.software)
@@ -78,6 +78,37 @@ class WindowMethodPublisherTest extends TestCase
         $this->assertCount(1, $updates);
         $this->assertSame(['https://teknoo.software/east-collection/ux/window/foo'], $updates[0]->getTopics());
         $this->assertSame('refresh', $updates[0]->getData());
+        $this->assertTrue($updates[0]->isPrivate());
+    }
+
+    public function testPublishSendsTheMethodAndItsArgumentsAsJson(): void
+    {
+        $updates = [];
+
+        $hub = $this->createMock(HubInterface::class);
+        $hub->expects($this->once())
+            ->method('publish')
+            ->willReturnCallback(
+                static function (Update $update) use (&$updates): string {
+                    $updates[] = $update;
+
+                    return 'id';
+                },
+            );
+
+        $publisher = new WindowMethodPublisher($hub);
+
+        $this->assertInstanceOf(
+            WindowMethodPublisherInterface::class,
+            $publisher->publish($this->buildReference(), 'refresh', ['window' => 'about', 'rank' => 2]),
+        );
+
+        $this->assertCount(1, $updates);
+        $this->assertSame(['https://teknoo.software/east-collection/ux/window/foo'], $updates[0]->getTopics());
+        $this->assertSame(
+            '{"method":"refresh","arguments":{"window":"about","rank":2}}',
+            $updates[0]->getData(),
+        );
         $this->assertTrue($updates[0]->isPrivate());
     }
 

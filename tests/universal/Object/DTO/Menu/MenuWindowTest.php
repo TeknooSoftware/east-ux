@@ -28,6 +28,7 @@ namespace Teknoo\Tests\East\UX\Object\DTO\Menu;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Teknoo\East\UX\Object\DTO\Menu\MenuWindow;
+use Teknoo\East\UX\Object\DTO\Window;
 
 /**
  * Data transfer object for the window opened in the page by a menu item.
@@ -49,6 +50,7 @@ class MenuWindowTest extends TestCase
         );
 
         $this->assertInstanceOf(MenuWindow::class, $window);
+        $this->assertInstanceOf(Window::class, $window);
         $this->assertSame('ListWindow', $window->component);
         $this->assertSame('app.item.title.list', $window->title);
         $this->assertSame(

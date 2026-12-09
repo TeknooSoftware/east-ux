@@ -16,7 +16,7 @@ application:
 - A menu service fed by the menu generators of the application, rendered by the menu bar (`MenuBar`) and by a grid of
   icons (`DesktopIcons`), two menus extending `AbstractMenu`
 - The references of the Live windows (`WindowReference`): a worker or another window asks an opened window to run one of
-  its methods, through Mercure, which only carries the name of the method
+  its methods, through Mercure, which only carries the name of the method and its arguments
 - The System.css x Bootstrap theme (stylesheet, fonts), its Twig functions (`east_ux_theme_*`, class and attributes of
   `<html>`, pre-paint script), the `theme` Stimulus controller and the storage of the choice of the visitor (session
   through `POST /theme`, replaceable by a storage of the application, or browser)
@@ -45,6 +45,7 @@ never re-implements them. Its only step, `CreateWindowReference`, creates the re
       `Service/Menu/ThemeMenuGenerator`;
     - theme: `Contracts/Enum/Theme/` (`Style`, `Mode`, `Palette`), `Contracts/Theme/ThemePreferenceStorageInterface`,
       `Object/DTO/Theme/ThemePreference`, `Service/ThemeService`;
+    - windows: `Object/DTO/Window` (the window opened by the loader, `MenuWindow` extends it);
     - window references: `Object/DTO/Window/WindowReference`, `Contracts/Window/WindowMethodPublisherInterface`,
       `Contracts/Recipe/Step/CreateWindowReferenceInterface`.
 - `infrastructures/symfony/`: the bundle, namespace `Teknoo\East\UXBundle\`.
