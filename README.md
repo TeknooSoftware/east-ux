@@ -16,7 +16,7 @@ providing the application-level UI pieces of an East application:
 * their Stimulus controllers and a structural stylesheet, served by AssetMapper without build step;
 * a component renderer endpoint, to load windows dynamically;
 * the references of the Live windows: a worker or another window asks an opened window to run one of its methods,
-  through Mercure, which only carries the name of the method;
+  through Mercure, which only carries the name of the method and its arguments;
 * a menu service, fed by the menu generators of the application;
 * the [System.css x Bootstrap](https://github.com/TeknooSoftware/system.css-x-bootstrap) theme with its fonts, the Twig
   functions writing its style (legacy, modern) and its mode (light, dark, auto) on `<html>`, and the switch of the

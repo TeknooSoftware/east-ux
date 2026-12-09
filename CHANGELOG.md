@@ -1,5 +1,15 @@
 # Teknoo Software - East UX - Change Log
 
+## [0.10.0] - 2026-12-09
+### Alpha Release
+
+#### Evolutions
+- `Object\DTO\Window`: the window opened in the page by the loader (`component`, `title`, `props`). `MenuWindow`
+  extends it, with nothing added.
+- `WindowMethodPublisherInterface::publish()` takes the optional `arguments` of the method, run by `window-reference`
+  with `component.action(method, arguments)`. A publication without arguments is unchanged. A class that implements
+  this interface must add the parameter.
+
 ## [0.9.0] - 2026-12-06
 ### Alpha Release
 

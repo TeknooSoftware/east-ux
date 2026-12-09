@@ -25,28 +25,18 @@ declare(strict_types=1);
 
 namespace Teknoo\East\UX\Object\DTO\Menu;
 
+use Teknoo\East\UX\Object\DTO\Window;
+
 /**
- * Data transfer object for the window opened in the page by a menu item, instead of following its link.
- * `component` is the name of a component the component renderer accepts (`ListWindow`, `FormWindow`, ...), `title` a
- * translation key, translated in the domain of its item, and `props` the props of the component (JSON-serialisable,
- * an object and not a list). The window is used only on an item that has a route: the page of the route is the
- * fallback. The loader of the window adds `originalPath` (the path and the query of the link), `hidden` and the
- * translated `title` to the props.
+ * Data transfer object for the window opened in the page by a menu item, instead of following its link (see
+ * `Window`). Its `title` is translated in the domain of its item. The window is used only on an item that has a route:
+ * the page of the route is the fallback.
  *
  * @copyright   Copyright (c) EIRL Richard Déloge (https://deloge.io - richard@deloge.io)
  * @copyright   Copyright (c) SASU Teknoo Software (https://teknoo.software - contact@teknoo.software)
  * @license     http://teknoo.software/license/bsd-3         3-Clause BSD License
  * @author      Richard Déloge <richard@teknoo.software>
  */
-final readonly class MenuWindow
+readonly class MenuWindow extends Window
 {
-    /**
-     * @param array<string, mixed> $props
-     */
-    public function __construct(
-        public string $component,
-        public string $title,
-        public array $props = [],
-    ) {
-    }
 }

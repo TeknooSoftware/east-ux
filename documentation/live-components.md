@@ -210,8 +210,8 @@ The props are validated before the rendering:
 
 A Live window with a `WindowReference` runs the methods sent to it from outside of its page: by the worker of a task,
 by another tab, by another browser. Instead of polling, the window waits for a message. Mercure only carries the name
-of the method, never business data: the method runs in a Live request, behind the firewall, and the recipe of the window
-reads the data. For a shipped window the query is this recipe, `refresh()` has nothing to do. A method of a custom
+of the method and its arguments, never business data: the method runs in a Live request, behind the firewall, and the
+recipe of the window reads the data. For a shipped window the query is this recipe, `refresh()` has nothing to do. A method of a custom
 window can run its own, it runs after the view parameters and before the render.
 
 `Window` and `LoginWindow` are not Live, their reference is refused. A `WindowReference` holds the class of the
@@ -264,7 +264,9 @@ element of the window, and grants the topics of the windows in the Mercure cooki
 ### Calling a method
 
 `WindowMethodPublisherInterface::publish()` sends a method of the reference. It throws for a method out of the
-reference, without hub, and when the hub fails.
+reference, without hub, and when the hub fails. Its optional `arguments` go in the `args` of the Live request: East
+Foundation gives its body to the recipe in the request attribute `_live_body`, the method keeps no parameter. They come
+from the browser: the recipe checks them as any value of a request.
 
 ```php
 // A step of the plan of a task, in the worker

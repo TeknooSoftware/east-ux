@@ -36,8 +36,8 @@ use function sprintf;
 /**
  * Data transfer object naming a window opened in a browser, to call its methods from outside of the page (a worker,
  * another tab, ...). `componentClass` is the class of the component, `id` identifies this window among all others, and
- * `methods` lists the methods that can be called: public, without parameter and returning nothing, since only the name
- * of a method is sent to the window. Any other method is refused.
+ * `methods` lists the methods that can be called: public, without parameter and returning nothing, since the arguments
+ * of a call go in the body of its Live request, where the recipe of the window reads them. Any other method is refused.
  *
  * The reference holds no business data. It is serializable, a task can carry it to the worker.
  *

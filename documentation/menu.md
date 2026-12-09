@@ -14,7 +14,8 @@ The menu classes are universal (`src/`, namespace `Teknoo\East\UX\`), only the c
 | `Contracts\Enum\Menu\Sorting`                     | `Append` (`append`), `Prepend` (`prepend`)                              |
 | `Object\DTO\Menu\MenuSection`                     | A section: `name`, `position`, `icon`, `rawLabel`, `translationDomain`, its items |
 | `Object\DTO\Menu\MenuItem`                        | An entry: `name`, `route`, `routeParameters`, `icon`, `divider`, `rawLabel`, `attributes`, `translationDomain`, `window` |
-| `Object\DTO\Menu\MenuWindow`                      | The window opened in the page by an entry: `component`, `title`, `props` |
+| `Object\DTO\Window`                               | A window opened in the page by the loader of windows: `component`, `title`, `props` |
+| `Object\DTO\Menu\MenuWindow`                      | The window opened in the page by an entry, a `Window` with nothing added |
 | `Service\Menu\ThemeMenuGenerator`                 | The generator of the theme switcher (see [theme.md](theme.md#in-the-menu-bar)) |
 
 ## Writing a generator
