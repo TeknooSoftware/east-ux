@@ -54,6 +54,7 @@ use function get_object_vars;
 use function is_scalar;
 use function property_exists;
 use function strtr;
+use function substr_count;
 
 /**
  * Live Twig component rendering the login window interface.
@@ -261,6 +262,29 @@ class LoginWindowTest extends TestCase
         $this->assertStringContainsString('[east_ux]teknoo.east.ux.login_window.input.password', $output);
         $this->assertStringContainsString('[east_ux]teknoo.east.ux.login_window.button.sign_in', $output);
         $this->assertStringNotContainsString('login-error', $output);
+    }
+
+    public function testRenderIsResizableByDefault(): void
+    {
+        $output = $this->render($this->buildLoginWindow());
+
+        $this->assertStringContainsString('<button aria-label="Resize" class="resize"></button>', $output);
+        $this->assertEquals(1, substr_count($output, 'data-controller="window-resize"'));
+        $this->assertStringContainsString('pointerdown->window-resize#start', $output);
+        foreach (['n', 'e', 's', 'w', 'nw', 'ne', 'sw', 'se'] as $edges) {
+            $this->assertEquals(1, substr_count($output, 'data-window-resize-edges="' . $edges . '"'), $edges);
+        }
+    }
+
+    public function testRenderNotResizable(): void
+    {
+        $window = $this->buildLoginWindow();
+        $window->resizable = false;
+
+        $output = $this->render($window);
+
+        $this->assertStringContainsString('<button aria-label="Resize" class="resize hidden"></button>', $output);
+        $this->assertStringNotContainsString('window-resize', $output);
     }
 
     public function testRenderRememberMe(): void

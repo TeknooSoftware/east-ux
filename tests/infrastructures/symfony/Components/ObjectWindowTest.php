@@ -47,6 +47,7 @@ use Twig\TwigFunction;
 
 use function dirname;
 use function get_object_vars;
+use function substr_count;
 
 /**
  * Unit test for the Live window showing one persisted object, and for its template.
@@ -289,6 +290,29 @@ class ObjectWindowTest extends TestCase
             [['ItemView', ['object' => $object]]],
             $this->renderedComponents->getArrayCopy(),
         );
+    }
+
+    public function testRenderIsResizableByDefault(): void
+    {
+        $output = $this->render($this->buildWindow());
+
+        $this->assertStringContainsString('<button aria-label="Resize" class="resize"></button>', $output);
+        $this->assertEquals(1, substr_count($output, 'data-controller="window-resize"'));
+        $this->assertStringContainsString('pointerdown->window-resize#start', $output);
+        foreach (['n', 'e', 's', 'w', 'nw', 'ne', 'sw', 'se'] as $edges) {
+            $this->assertEquals(1, substr_count($output, 'data-window-resize-edges="' . $edges . '"'), $edges);
+        }
+    }
+
+    public function testRenderNotResizable(): void
+    {
+        $window = $this->buildWindow();
+        $window->resizable = false;
+
+        $output = $this->render($window);
+
+        $this->assertStringContainsString('<button aria-label="Resize" class="resize hidden"></button>', $output);
+        $this->assertStringNotContainsString('window-resize', $output);
     }
 
     public function testRenderAHiddenFloatingWindowWithoutObjectIsEmpty(): void

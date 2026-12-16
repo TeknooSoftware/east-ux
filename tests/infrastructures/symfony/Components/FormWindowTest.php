@@ -243,7 +243,7 @@ class FormWindowTest extends TestCase
 
         $this->assertEquals('', $window->title);
         $this->assertFalse($window->closable);
-        $this->assertFalse($window->resizable);
+        $this->assertTrue($window->resizable);
         $this->assertFalse($window->draggable);
         $this->assertEquals('', $window->closeRedirectUrl);
         $this->assertEquals('Close', $window->closeAriaLabel);
@@ -505,6 +505,29 @@ class FormWindowTest extends TestCase
             'data-form-window-network-error-text-value="[east_ux]teknoo.east.ux.form_window.text.network_error"',
             $output,
         );
+    }
+
+    public function testRenderIsResizableByDefault(): void
+    {
+        $output = $this->render($this->buildFormWindow());
+
+        $this->assertStringContainsString('<button aria-label="Resize" class="resize"></button>', $output);
+        $this->assertEquals(1, substr_count($output, 'data-controller="window-resize"'));
+        $this->assertStringContainsString('pointerdown->window-resize#start', $output);
+        foreach (['n', 'e', 's', 'w', 'nw', 'ne', 'sw', 'se'] as $edges) {
+            $this->assertEquals(1, substr_count($output, 'data-window-resize-edges="' . $edges . '"'), $edges);
+        }
+    }
+
+    public function testRenderNotResizable(): void
+    {
+        $window = $this->buildFormWindow();
+        $window->resizable = false;
+
+        $output = $this->render($window);
+
+        $this->assertStringContainsString('<button aria-label="Resize" class="resize hidden"></button>', $output);
+        $this->assertStringNotContainsString('window-resize', $output);
     }
 
     public function testRenderNotLive(): void

@@ -46,7 +46,7 @@ abstract class AbstractWindow
 {
     public string $title = '';
     public bool $closable = false;
-    public bool $resizable = false;
+    public bool $resizable = true;
     public bool $draggable = false;
     public string $windowId = '';
     public string $closeRedirectUrl = '';

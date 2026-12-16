@@ -70,6 +70,7 @@ use function in_array;
 use function preg_match_all;
 use function property_exists;
 use function strtr;
+use function substr_count;
 
 /**
  * Live Twig component rendering the list window interface.
@@ -687,6 +688,29 @@ class ListWindowTest extends TestCase
         $this->assertStringContainsString('data-action="mousedown->window-drag#startDrag"', $output);
     }
 
+    public function testRenderIsResizableByDefault(): void
+    {
+        $output = $this->render($this->buildRenderableListWindow());
+
+        $this->assertStringContainsString('<button aria-label="Resize" class="resize"></button>', $output);
+        $this->assertEquals(1, substr_count($output, 'data-controller="window-resize"'));
+        $this->assertStringContainsString('pointerdown->window-resize#start', $output);
+        foreach (['n', 'e', 's', 'w', 'nw', 'ne', 'sw', 'se'] as $edges) {
+            $this->assertEquals(1, substr_count($output, 'data-window-resize-edges="' . $edges . '"'), $edges);
+        }
+    }
+
+    public function testRenderNotResizable(): void
+    {
+        $window = $this->buildRenderableListWindow();
+        $window->resizable = false;
+
+        $output = $this->render($window);
+
+        $this->assertStringContainsString('<button aria-label="Resize" class="resize hidden"></button>', $output);
+        $this->assertStringNotContainsString('window-resize', $output);
+    }
+
     public function testRenderFloatingWindowIsNotHeightConstrainedByItsParent(): void
     {
         $window = $this->buildRenderableListWindow();
@@ -750,6 +774,18 @@ class ListWindowTest extends TestCase
             $output,
         );
         $this->assertStringNotContainsString('-new-object-form', $output);
+    }
+
+    public function testRenderNewButtonGivesTheLabelOfTheResizeButton(): void
+    {
+        $window = $this->buildRenderableListWindow();
+        $window->newFormRoute = 'app_object_new';
+        $window->resizeAriaLabel = 'Resize it';
+
+        $this->assertStringContainsString(
+            'data-form-window-dynamic-loader-resize-aria-label-value="Resize it"',
+            $this->render($window),
+        );
     }
 
     public function testRenderWithSearchForm(): void

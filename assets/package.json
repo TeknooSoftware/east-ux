@@ -45,6 +45,12 @@
                 "fetch": "eager",
                 "enabled": true
             },
+            "window-resize": {
+                "main": "dist/controllers/window_resize_controller.js",
+                "name": "window-resize",
+                "fetch": "eager",
+                "enabled": true
+            },
             "delete-item": {
                 "main": "dist/controllers/delete_item_controller.js",
                 "name": "delete-item",

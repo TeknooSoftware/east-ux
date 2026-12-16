@@ -240,6 +240,88 @@
     user-select: none;
 }
 
+/* Handles of a resizable window (window-resize): on each edge and each corner of a floating window, over its content and
+   under a modal it holds. A window in the flow of the page only has its bottom right corner, set from the end of the
+   window: such a window has no position. The top corners are small, they are next to the buttons of the title bar */
+.window-resize {
+    flex: none;
+    height: 0;
+    position: relative;
+}
+
+.window-resize > * {
+    display: none;
+    position: absolute;
+    touch-action: none;
+    user-select: none;
+    z-index: 5;
+}
+
+.window.window-floating > .window-resize,
+.window.form-window.form-fixed > .window-resize {
+    position: static;
+}
+
+.window.window-floating > .window-resize > *,
+.window.form-window.form-fixed > .window-resize > *,
+.window-resize > [data-window-resize-edges="se"] {
+    display: block;
+}
+
+.window-resize > [data-window-resize-edges="n"],
+.window-resize > [data-window-resize-edges="s"] {
+    cursor: ns-resize;
+    height: 5px;
+    left: 0;
+    right: 0;
+}
+
+.window-resize > [data-window-resize-edges="e"],
+.window-resize > [data-window-resize-edges="w"] {
+    bottom: 0;
+    cursor: ew-resize;
+    top: 0;
+    width: 5px;
+}
+
+.window-resize > [data-window-resize-edges="nw"],
+.window-resize > [data-window-resize-edges="ne"] {
+    height: 12px;
+    width: 12px;
+}
+
+.window-resize > [data-window-resize-edges="sw"],
+.window-resize > [data-window-resize-edges="se"] {
+    height: 14px;
+    width: 14px;
+}
+
+.window-resize > [data-window-resize-edges="nw"],
+.window-resize > [data-window-resize-edges="se"] {
+    cursor: nwse-resize;
+}
+
+.window-resize > [data-window-resize-edges="ne"],
+.window-resize > [data-window-resize-edges="sw"] {
+    cursor: nesw-resize;
+}
+
+.window-resize > [data-window-resize-edges^="n"] {
+    top: 0;
+}
+
+.window-resize > [data-window-resize-edges^="s"] {
+    bottom: 0;
+}
+
+.window-resize > [data-window-resize-edges$="w"] {
+    left: 0;
+}
+
+.window-resize > [data-window-resize-edges$="e"] {
+    right: 0;
+}
+
 /* Confirm modal */
 :where(.modal .window.confirm-modal) {
     box-shadow: var(--bs-box-shadow, 0 0.5rem 1rem rgba(0, 0, 0, 0.15));

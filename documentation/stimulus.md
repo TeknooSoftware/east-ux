@@ -1,6 +1,6 @@
 # Stimulus controllers
 
-East UX ships eleven Stimulus controllers, hand-written ES modules without build step, in `assets/dist/controllers/`.
+East UX ships twelve Stimulus controllers, hand-written ES modules without build step, in `assets/dist/controllers/`.
 They work next to the `live` controller of Symfony UX (see [live-components.md](live-components.md)). Every text shown
 to the user and every protocol name is a Stimulus value with an English default, so an application translates or
 adapts them from its templates.
@@ -30,6 +30,7 @@ the library and commit the entries Flex adds):
             "list-window-refresh": {"enabled": true, "fetch": "eager"},
             "window-close": {"enabled": true, "fetch": "eager"},
             "window-drag": {"enabled": true, "fetch": "eager"},
+            "window-resize": {"enabled": true, "fetch": "eager"},
             "delete-item": {"enabled": true, "fetch": "eager"},
             "clipboard": {"enabled": true, "fetch": "eager"},
             "theme": {"enabled": true, "fetch": "eager"},
@@ -56,11 +57,12 @@ The identifiers must stay the ones of this page: the templates of the components
 | Identifier                   | File                                         | Actions        | Targets                          | Values (default)                                                                                                  |
 |------------------------------|----------------------------------------------|----------------|----------------------------------|-------------------------------------------------------------------------------------------------------------------|
 | `form-window`                | `form_window_controller.js`                  | `open`, `close`, `submit` | `form`, `errors`, `submitButton` | `error-text` (`An error occurred while saving.`), `network-error-text` (`A network error occurred.`)      |
-| `form-window-dynamic-loader` | `form_window_dynamic_loader_controller.js`   | `open`         | -                                | `url`, `window-id`, `form-path`, `form-name`, `title`, `closable` (`true`), `draggable` (`true`), `close-aria-label` (`Close`), `object-id`, `load-error-text` (`An error occurred while loading the form.`) |
+| `form-window-dynamic-loader` | `form_window_dynamic_loader_controller.js`   | `open`         | -                                | `url`, `window-id`, `form-path`, `form-name`, `title`, `closable` (`true`), `resizable` (`true`), `draggable` (`true`), `close-aria-label` (`Close`), `resize-aria-label` (`Resize`), `object-id`, `load-error-text` (`An error occurred while loading the form.`) |
 | `window-dynamic-loader`      | `window_dynamic_loader_controller.js`        | `open`         | -                                | `url`, `component`, `title`, `props` (`{}`)                                                                       |
 | `list-window-refresh`        | `list_window_refresh_controller.js`          | `refresh`, `open` | -                             | -                                                                                                                 |
 | `window-close`               | `window_close_controller.js`                 | `close`        | -                                | `redirect-url`                                                                                                    |
 | `window-drag`                | `window_drag_controller.js`                  | `startDrag`, `bringToFront` | -                   | -                                                                                                                 |
+| `window-resize`              | `window_resize_controller.js`                | `start`, `resize`, `stop` | -                     | -                                                                                                                 |
 | `delete-item`                | `delete_item_controller.js`                  | `delete`       | -                                | `url`, `modal-id`, `csrf-token`, `csrf-field` (`_token`), `csrf-header` (`X-CSRF-Token`)                         |
 | `clipboard`                  | `clipboard_controller.js`                    | `copy`         | -                                | `text`, `success-text` (`✓ Copied!`), `error-text` (`✗ Error`), `button-class` (`btn-primary`), `success-class` (`btn-success`), `error-class` (`btn-danger`) |
 | `theme`                      | `theme_controller.js`                        | `select`, `toggleStyle`, `toggleMode`, `togglePalette` | `option`, `menuOption`, `switch` | `style` (`legacy`), `mode` (`auto`), `palette` (`neutral`), `storage` (`session`), `url`, `storage-key` (`east-ux-theme`), `modern-class` (`system-modern`), `normandie-class` (`system-normandie`), `switching-class` (`east-ux-theme-switching`) |
@@ -116,11 +118,11 @@ On the "New" button of `ListWindow`, whose `load-error-text` is translated from
 
 - `open()`: looks for `[data-form-window="<window-id>"]`. If the window exists, dispatches `form-window:open` on it.
   Otherwise, `POST`s to the `url` value (the component renderer, `path('_teknoo_east_ux_component_render')`) the JSON
-  body `{"component": "FormWindow", "props": {windowId, formPath, originalPath (= formPath), formName, title,
-  closable, draggable, closeAriaLabel, hidden: true[, objectId]}}` with the headers `Content-Type: application/json` and
-  `X-Requested-With: XMLHttpRequest`, appends the returned HTML at the end of `#dynamic-modals`, waits one frame
-  (`requestAnimationFrame` then `setTimeout(0)`) so that Stimulus connects the new `form-window` controller, and
-  dispatches `form-window:open` on the new window.
+  body `{"component": "FormWindow", "props": {windowId, formPath, originalPath (= formPath), formName, title, closable,
+  resizable, draggable, closeAriaLabel, resizeAriaLabel, hidden: true[, objectId]}}` with the headers `Content-Type:
+  application/json` and `X-Requested-With: XMLHttpRequest`, appends the returned HTML at the end of `#dynamic-modals`,
+  waits one frame (`requestAnimationFrame` then `setTimeout(0)`) so that Stimulus connects the new `form-window`
+  controller, and dispatches `form-window:open` on the new window.
 - The `url` value is required: without it, or on any failure, the error goes to `console.error()` and the
   `load-error-text` value is shown with `alert()`.
 - [The wait cursor](#the-wait-cursor) is shown from the click until the window is shown (`window:opened`). It ends
@@ -340,11 +342,30 @@ counted even while it is still hidden, on `window:open`. The
 `FormWindow` overlay is. `disconnect()` removes the listeners of the window and of `document`, and the
 `ResizeObserver`.
 
+### window-resize
+
+Set on the handles of a resizable window (block `window_resize` of `Window.html.twig`), not on the root element of the
+window: a template which overrides `window_attributes` with its own list of controllers keeps it. `start`, `resize` and
+`stop` are bound on `pointerdown`, `pointermove` and `lostpointercapture` (mouse, pen and touch); the attribute
+`data-window-resize-edges` of a handle names the edges it moves (`n`, `e`, `s`, `w`).
+
+A floating window is converted to an absolute position, as on a drag, then its edges stay in the viewport, the top one
+under the fixed menu bar. Only the size which changes is written: the height of a window made wider still follows its
+content. A window is never smaller than 240 x 120 pixels, nor than the `min-width` of its CSS.
+
+The controller also listens to the resize button of the title bar: the window takes all the space under the menu bar,
+and follows the size of the browser. The next click gives back its previous size and position. The handles are hidden
+meanwhile. A window in the flow of the page becomes `position: fixed` until then, under the floating windows.
+
+The size is written in the `style` of the window, with `!important` (over the sizing classes of Bootstrap, as `h-100`),
+so a Live window keeps it across its renders, as its position.
+
 ### The style of a Live window
 
 A Live re-render morphs the root element of the component with the HTML of the server, without re-applying the
-changes made by JavaScript on this root element: its `style` (the position after a drag, the offset of the cascade,
-the stacking order of `window-drag`) would be lost at each render (pagination, search, deletion, refresh, opening).
+changes made by JavaScript on this root element: its `style` (the position after a drag, the size after a resize, the
+offset of the cascade, the stacking order of `window-drag`) would be lost at each render (pagination, search, deletion,
+refresh, opening).
 `form-window` and `list-window-refresh` keep it: in `connect()`, they register on the Live Component the hooks
 `render:started` (saves the `style` attribute of the root element, before the morph) and `render:finished` (sets it
 back, or removes it when there was none). They are registered in `connect()`, never when the window is opened, so the
@@ -486,7 +507,7 @@ The controllers expect the page to provide:
 | The event `form-window:open` on a window element | `form-window`               | `form-window-dynamic-loader`; the application may dispatch it to open a window |
 | The event `window:open` on a window element  | `form-window`, `list-window-refresh` | `window-dynamic-loader`; the application may dispatch it to open a Live window (`FormWindow` when it is live, `ListWindow`, `ObjectWindow`) |
 | The event `window:opened` on a window element | `form-window-dynamic-loader`, `window-dynamic-loader` (end of the wait cursor) | `form-window`, `list-window-refresh`; a custom Live window opened by a loader must dispatch it, else its wait cursor lasts 10 seconds |
-| The fixed menu bar `.navbar.fixed-top`       | `window-drag` (top limit of a drag) | `MenuBar`; without it, the limit is the top of the viewport          |
+| The fixed menu bar `.navbar.fixed-top`       | `window-drag`, `window-resize` (top limit of the window) | `MenuBar`; without it, the limit is the top of the viewport          |
 | The URL of the component renderer            | `form-window-dynamic-loader`, `window-dynamic-loader` (`url` value) | The bundle's route `_teknoo_east_ux_component_render`, imported by the application |
 | `X-Requested-With: XMLHttpRequest`           | sent by `form-window-dynamic-loader`, `window-dynamic-loader` and `delete-item` | The application may require it on its routes |
 | CSRF token in the field `csrf-field` and the header `csrf-header` | sent by `delete-item` | The application generates the token (`csrf-token` value) and checks it on its delete routes (East Common: the route default `csrfTokenId`) |

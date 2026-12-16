@@ -9,8 +9,10 @@ export default class extends Controller {
         formName: String,
         title: String,
         closable: { type: Boolean, default: true },
+        resizable: { type: Boolean, default: true },
         draggable: { type: Boolean, default: true },
         closeAriaLabel: { type: String, default: 'Close' },
+        resizeAriaLabel: { type: String, default: 'Resize' },
         objectId: String, // Optional, for editing
         loadErrorText: { type: String, default: 'An error occurred while loading the form.' },
     }
@@ -67,8 +69,10 @@ export default class extends Controller {
                 formName: this.formNameValue,
                 title: this.titleValue,
                 closable: this.closableValue,
+                resizable: this.resizableValue,
                 draggable: this.draggableValue,
                 closeAriaLabel: this.closeAriaLabelValue,
+                resizeAriaLabel: this.resizeAriaLabelValue,
                 hidden: true
             };
 

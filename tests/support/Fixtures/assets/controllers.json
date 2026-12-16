@@ -25,6 +25,10 @@
                 "enabled": true,
                 "fetch": "eager"
             },
+            "window-resize": {
+                "enabled": true,
+                "fetch": "eager"
+            },
             "delete-item": {
                 "enabled": true,
                 "fetch": "eager"
