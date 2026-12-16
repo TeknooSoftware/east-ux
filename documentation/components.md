@@ -53,7 +53,7 @@ Common leaves them alone, so a `ListWindow` may also be placed in a page rendere
 |--------------------|----------|------------|--------------------------------------------------------------------------|
 | `title`            | `string` | `''`       | Title of the title bar (displayed as given, not translated)              |
 | `closable`         | `bool`   | `false`    | Shows the close button of the title bar                                   |
-| `resizable`        | `bool`   | `false`    | Shows the resize button of the title bar                                  |
+| `resizable`        | `bool`   | `true`     | The user can resize the window: handles on its edges, resize button of the title bar (see below) |
 | `draggable`        | `bool`   | `false`    | Adds the class `draggable` and the `window-drag` controller on the title bar |
 | `windowId`         | `string` | `''`       | Rendered as `data-form-window`, the identifier the Stimulus controllers look for |
 | `closeRedirectUrl` | `string` | `''`       | Where `window-close` navigates when the window is closed (hidden when empty) |
@@ -64,6 +64,12 @@ Common leaves them alone, so a `ListWindow` may also be placed in a page rendere
 The labels are props, so the application passes them already translated:
 `closeAriaLabel="{{ 'app.aria.close'|trans }}"`. The props of a window opened by a menu entry are the exception: they
 hold translation keys, which the `MenuBar` translates ([menu.md](menu.md#entries-opening-a-window)).
+
+A window is resizable unless `resizable` is false. A floating window is resized by its edges and its corners, a window
+in the flow of the page by its bottom right corner. The resize button gives to the window all the space under the menu
+bar, a second click gives back its previous size. All of it is in the block `window_resize` and its controller
+([stimulus.md](stimulus.md#window-resize)): a window of the application whose template extends `Window.html.twig` has
+nothing to add. With `resizable="0"`, the window has no handle and its resize button is hidden.
 
 ## Window
 
@@ -81,7 +87,7 @@ Blocks of `Window.html.twig`, overridden by the templates extending it (`{% exte
 '@TeknooEastUX/components/Window.html.twig' %}`): `window`, `window_classes`, `window_attributes`, `title_bar`,
 `title_bar_classes`, `title_bar_attributes`, `closeAction` (the `data-action` of the close button), `separator`,
 `separator_classes`, `separator_attributes`, `window_pane`, `window_pane_classes`, `window_pane_attributes`,
-`content`, `window_modals` (after the pane, inside the window).
+`content`, `window_modals` (after the pane, inside the window), `window_resize` (the handles of a resizable window).
 
 ## FormWindow
 

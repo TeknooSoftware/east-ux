@@ -1,5 +1,15 @@
 # Teknoo Software - East UX - Change Log
 
+## [0.11.0] - 2026-12-16
+### Alpha Release
+
+#### Evolutions
+- The windows are resizable, by their edges, their corners and the resize button of the title bar, which did nothing
+  before. The prop `resizable` is now `true` by default: set `resizable="0"` on a window which must keep its size.
+- `window-resize`: new Stimulus controller, to commit in the `assets/controllers.json` of the application. Without it,
+  the resize button has no effect.
+- `form-window-dynamic-loader`: the values `resizable` and `resize-aria-label`, accepted by the component renderer.
+
 ## [0.10.0] - 2026-12-09
 ### Alpha Release
 

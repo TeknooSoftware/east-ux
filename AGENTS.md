@@ -8,7 +8,7 @@ application:
 
 - Symfony UX Twig and Live Components (`Window`, `FormWindow`, `ListWindow`, `ObjectWindow`, `LoginWindow`, `MenuBar`,
   `DesktopIcons`, `ObjectList`, `Pagination`, `ConfirmModal`, `Card`, `ThemeSwitcher`) and their templates
-- Eleven Stimulus controllers and a structural stylesheet, served by AssetMapper
+- Twelve Stimulus controllers and a structural stylesheet, served by AssetMapper
 - A component renderer endpoint (`POST /render`) rendering the component and the props of its JSON body, used to load a
   `FormWindow`, a floating `ListWindow` or a floating `ObjectWindow` dynamically; the props are validated by the
   validator of the component (tag `teknoo.east.ux.component_rendering.validation`), a component without validator is
@@ -61,7 +61,8 @@ never re-implements them. Its only step, `CreateWindowReference`, creates the re
       `ObjectWindowPropsValidator`, the exceptions).
     - `config/`: `services.yaml`, `routes.yaml` (component renderer), `theme_routes.yaml` (theme updater, public),
       `di.php`, `twig.php`.
-    - `templates/`: Twig namespace `@TeknooEastUX` (`components/<Name>.html.twig`, `component_renderer.html.twig`).
+    - `templates/`: Twig namespace `@TeknooEastUX` (`components/<Name>.html.twig`, `component_renderer.html.twig`,
+      `window_resize.html.twig`: the handles of a resizable window).
     - `translations/`: catalogue of the `east_ux` domain.
 - `assets/`: Symfony UX package `@teknoo/east-ux` (`package.json`, `dist/controllers/*.js`, `dist/wait_cursor.js`
   (the wait cursor shared by the two loaders, imported relatively), `dist/styles/east-ux.css`, `dist/system-theme/`

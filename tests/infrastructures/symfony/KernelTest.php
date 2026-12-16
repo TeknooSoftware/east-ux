@@ -835,6 +835,7 @@ class KernelTest extends TestCase
                 'list-window-refresh' => 'list_window_refresh_controller.js',
                 'window-close' => 'window_close_controller.js',
                 'window-drag' => 'window_drag_controller.js',
+                'window-resize' => 'window_resize_controller.js',
                 'delete-item' => 'delete_item_controller.js',
                 'clipboard' => 'clipboard_controller.js',
                 'theme' => 'theme_controller.js',

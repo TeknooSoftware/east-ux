@@ -94,6 +94,11 @@ class FormWindowPropsValidatorTest extends TestCase
         );
     }
 
+    public function testValidateThePropsOfTheResize(): void
+    {
+        $this->assertValid(self::requiredProps() + ['resizable' => false, 'resizeAriaLabel' => 'Resize']);
+    }
+
     public function testValidateTheNullablePropsSetToNull(): void
     {
         // Their properties are nullable: a "New" window has no object id
@@ -118,6 +123,10 @@ class FormWindowPropsValidatorTest extends TestCase
         yield 'title not a string' => [$props + ['title' => 42]];
         yield 'closable not a bool' => [$props + ['closable' => 'yes']];
         yield 'hidden not a bool' => [$props + ['hidden' => 1]];
+        yield 'resizable not a bool' => [$props + ['resizable' => 0]];
+        yield 'resizable null' => [$props + ['resizable' => null]];
+        yield 'resizeAriaLabel not a string' => [$props + ['resizeAriaLabel' => 42]];
+        yield 'resizeAriaLabel null' => [$props + ['resizeAriaLabel' => null]];
 
         // The properties of these props are not nullable: `null` would end in a `TypeError` of the component (a 500)
         foreach (['title', 'closeAriaLabel', 'closable', 'draggable', 'hidden'] as $name) {

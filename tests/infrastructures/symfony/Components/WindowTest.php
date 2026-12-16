@@ -43,6 +43,7 @@ use function dirname;
 use function file_get_contents;
 use function get_object_vars;
 use function property_exists;
+use function substr_count;
 
 /**
  * Live Twig component rendering the window interface.
@@ -154,7 +155,7 @@ class WindowTest extends TestCase
         $this->assertStringContainsString('data-form-window="my-window"', $output);
         $this->assertStringContainsString('<h1 class="title">My window</h1>', $output);
         $this->assertStringContainsString('<button aria-label="Close" class="close hidden"></button>', $output);
-        $this->assertStringContainsString('<button aria-label="Resize" class="resize hidden"></button>', $output);
+        $this->assertStringContainsString('<button aria-label="Resize" class="resize"></button>', $output);
         $this->assertStringContainsString('<div class="separator"></div>', $output);
         $this->assertStringContainsString('<div class="window-pane">', $output);
         $this->assertStringContainsString('Window content', $output);
@@ -182,6 +183,29 @@ class WindowTest extends TestCase
             $output,
         );
         $this->assertStringContainsString('<button aria-label="Resize it" class="resize"></button>', $output);
+    }
+
+    public function testRenderIsResizableByDefault(): void
+    {
+        $output = $this->render($this->buildWindow());
+
+        $this->assertStringContainsString('<button aria-label="Resize" class="resize"></button>', $output);
+        $this->assertEquals(1, substr_count($output, 'data-controller="window-resize"'));
+        $this->assertStringContainsString('pointerdown->window-resize#start', $output);
+        foreach (['n', 'e', 's', 'w', 'nw', 'ne', 'sw', 'se'] as $edges) {
+            $this->assertEquals(1, substr_count($output, 'data-window-resize-edges="' . $edges . '"'), $edges);
+        }
+    }
+
+    public function testRenderNotResizable(): void
+    {
+        $window = $this->buildWindow();
+        $window->resizable = false;
+
+        $output = $this->render($window);
+
+        $this->assertStringContainsString('<button aria-label="Resize" class="resize hidden"></button>', $output);
+        $this->assertStringNotContainsString('window-resize', $output);
     }
 
     public function testRenderWithoutContent(): void

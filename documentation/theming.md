@@ -23,6 +23,7 @@ display without a theme. Colours come from the Bootstrap 5.3 CSS variables, with
 | `.window.window-floating:has([aria-modal="true"])`        | A floating window holding a shown modal goes above the modal backdrop   |
 | `.form-window-subforms`, `.east-ux-fieldset`              | Sub-form fieldsets of `FormWindow`                                      |
 | `.window.draggable .title-bar`, `.window.draggable.dragging` | Cursor and state while dragging                                      |
+| `.window-resize`, `.window-resize > [data-window-resize-edges]` | Transparent handles of a resizable window: place, size and cursor |
 | `.modal .window.confirm-modal`                            | Window rendering of `ConfirmModal`                                      |
 | `.dropdown-item[data-theme-target~="menuOption"]`         | Check mark of the current theme entries of the menu bar                 |
 | `html.east-ux-theme-switching *`                          | No transition while the `theme` controller switches the theme           |
@@ -192,6 +193,7 @@ Every template of the bundle can be overridden by the application, with Symfony'
 |---------------------------------------------------------|----------------------------------------------------------------------------|
 | `@TeknooEastUX/components/<Name>.html.twig`             | `templates/bundles/TeknooEastUXBundle/components/<Name>.html.twig`        |
 | `@TeknooEastUX/component_renderer.html.twig`            | `templates/bundles/TeknooEastUXBundle/component_renderer.html.twig`       |
+| `@TeknooEastUX/window_resize.html.twig`                 | `templates/bundles/TeknooEastUXBundle/window_resize.html.twig`            |
 
 An override may extend the original with `{% extends '@!TeknooEastUX/components/MenuBar.html.twig' %}` (the `!` skips
 the overrides) and redefine some blocks only. For a single page, the blocks of a component are overridden where it is
