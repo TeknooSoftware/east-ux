@@ -37,5 +37,11 @@
     {% endblock %}
 
     {% block window_modals '' %}
+
+    {% block window_resize %}
+        {% if this.isResizable() %}
+            {{ include('@TeknooEastUX/window_resize.html.twig', with_context = false) }}
+        {% endif %}
+    {% endblock %}
 </div>
 {% endblock %}

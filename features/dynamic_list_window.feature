@@ -40,6 +40,15 @@ Feature: List windows loaded dynamically through the component renderer
     And the list window "items" must be titled "Items"
     And the page of the list window must not be bound to the URL
 
+  Scenario: A floating list window is resizable, also after a new render
+    Given I am authenticated as "user"
+    When the component renderer is asked for the list window "items" titled "Items" of the path "/items/"
+    Then the window "items" must be resizable
+    When the list window is opened
+    And the list window is re-rendered on the page 2
+    Then the response status must be 200
+    And the window "items" must be resizable
+
   Scenario: A list window opened again takes the title of the link that opens it
     Given I am authenticated as "user"
     When the component renderer is asked for the list window "items" titled "Items" of the path "/items/"

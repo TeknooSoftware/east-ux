@@ -176,8 +176,9 @@ The props are validated before the rendering:
 - The library references three components, with validators built on Symfony's validator (`Assert\Collection`, no
   extra field):
     - `FormWindow`, with `FormWindowPropsValidator`: `windowId`, `formPath` and `formName` (a form type) are
-      required, `originalPath`, `objectId`, `title`, `closeAriaLabel` (strings) and `closable`, `draggable`, `hidden`
-      (booleans) are optional, any other prop (`objectInstance`, `formTheme`, `isLive`, ...) is refused.
+      required, `originalPath`, `objectId`, `title`, `closeAriaLabel`, `resizeAriaLabel` (strings) and `closable`,
+      `resizable`, `draggable`, `hidden` (booleans) are optional, any other prop (`objectInstance`, `formTheme`,
+      `isLive`, ...) is refused.
     - `ListWindow`, with `ListWindowPropsValidator`: `windowId` and `originalPath` (non-empty strings),
       `itemComponent` (a component known by Symfony UX, anonymous components included) and `floating` (`true`: a list
       window loaded by the renderer always floats) are required. The window props `title`, `closeAriaLabel`,

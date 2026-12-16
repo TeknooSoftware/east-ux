@@ -657,6 +657,28 @@ class FeatureContext implements Context
         Assert::assertSame($label, $listWindow->filter('.title-bar button.close')->attr('aria-label'));
     }
 
+    #[Then('the window :windowId must be resizable')]
+    public function theWindowMustBeResizable(string $windowId): void
+    {
+        $window = $this->getCrawler()->filter('div.window[data-form-window="' . $windowId . '"]');
+        Assert::assertCount(1, $window);
+
+        Assert::assertCount(1, $window->filter('.title-bar button.resize:not(.hidden)'));
+        // The controller of the button and of the handles, one handle for each edge and each corner
+        Assert::assertCount(1, $window->children('[data-controller="window-resize"]'));
+        Assert::assertCount(8, $window->children('.window-resize')->children('[data-window-resize-edges]'));
+    }
+
+    #[Then('the window :windowId must not be resizable')]
+    public function theWindowMustNotBeResizable(string $windowId): void
+    {
+        $window = $this->getCrawler()->filter('div.window[data-form-window="' . $windowId . '"]');
+        Assert::assertCount(1, $window);
+
+        Assert::assertCount(1, $window->filter('.title-bar button.resize.hidden'));
+        Assert::assertCount(0, $window->filter('[data-controller~="window-resize"]'));
+    }
+
     #[Then('the list window :windowId must be hidden and floating')]
     public function theListWindowMustBeHiddenAndFloating(string $windowId): void
     {

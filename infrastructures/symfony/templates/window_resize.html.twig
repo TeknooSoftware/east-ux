@@ -1,0 +1,9 @@
+{# Handles of a resizable window, with the `window-resize` controller, which also answers to the resize button of the
+   title bar. `data-window-resize-edges` names the edges moved by a handle: n, e, s, w. The corners come last, above the
+   edges #}
+<div class="window-resize" aria-hidden="true" data-controller="window-resize"
+     data-action="pointerdown->window-resize#start pointermove->window-resize#resize lostpointercapture->window-resize#stop">
+    {% for edges in ['n', 'e', 's', 'w', 'nw', 'ne', 'sw', 'se'] %}
+        <div data-window-resize-edges="{{ edges }}"></div>
+    {% endfor %}
+</div>

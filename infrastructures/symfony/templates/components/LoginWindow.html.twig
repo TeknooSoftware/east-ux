@@ -75,4 +75,8 @@
             </div>
         </form>
     </div>{# end window-pane #}
+
+    {% if this.isResizable() %}
+        {{ include('@TeknooEastUX/window_resize.html.twig', with_context = false) }}
+    {% endif %}
 </div>{# end window #}

@@ -62,7 +62,7 @@ final class ObjectWindow extends AbstractWindow
     public bool $closable = false;
 
     #[LiveProp]
-    public bool $resizable = false;
+    public bool $resizable = true;
 
     #[LiveProp]
     public bool $draggable = false;

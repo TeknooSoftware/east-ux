@@ -39,6 +39,28 @@ Feature: Form windows loaded dynamically through the component renderer
     Then the response status must be 200
     And the form window "item-2" must contain the field "item[name]" with the value "Item 2" posted to "/items/edit/item-2"
 
+  Scenario: A form window is resizable
+    Given I am authenticated as "user"
+    When the component renderer is asked for a "FormWindow" with the props:
+      | windowId | new-item   |
+      | formPath | /items/new |
+      | formName | ItemType   |
+    Then the response status must be 200
+    And the window "new-item" must be resizable
+
+  Scenario: A form window which must not be resizable keeps its size when it is opened
+    Given I am authenticated as "user"
+    When the component renderer is asked for a "FormWindow" with the props:
+      | windowId  | new-item   |
+      | formPath  | /items/new |
+      | formName  | ItemType   |
+      | resizable | false      |
+    Then the response status must be 200
+    And the window "new-item" must not be resizable
+    When the form window is opened
+    Then the response status must be 200
+    And the window "new-item" must not be resizable
+
   Scenario: An administrator may load a form window on an administration path
     Given I am authenticated as "admin"
     When the component renderer is asked for a "FormWindow" with the form "ItemType" on the path "/admin/items/new"

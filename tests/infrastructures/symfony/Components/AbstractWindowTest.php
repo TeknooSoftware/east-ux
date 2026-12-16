@@ -72,7 +72,7 @@ class AbstractWindowTest extends TestCase
 
         $this->assertEquals('', $window->title);
         $this->assertFalse($window->closable);
-        $this->assertFalse($window->resizable);
+        $this->assertTrue($window->resizable);
         $this->assertFalse($window->draggable);
         $this->assertEquals('', $window->windowId);
         $this->assertEquals('', $window->closeRedirectUrl);
@@ -94,10 +94,10 @@ class AbstractWindowTest extends TestCase
     {
         $window = $this->buildConcreteWindow();
 
-        $this->assertFalse($window->isResizable());
-
-        $window->resizable = true;
         $this->assertTrue($window->isResizable());
+
+        $window->resizable = false;
+        $this->assertFalse($window->isResizable());
     }
 
     public function testIsDraggable(): void
