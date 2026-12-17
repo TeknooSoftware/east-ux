@@ -517,6 +517,24 @@ class FeatureContext implements Context
     }
 
     #[When(
+        'the component renderer is asked for the list window :windowId titled :title of the path :path with a new form '
+        . 'on the route :route and the parameters:'
+    )]
+    public function theComponentRendererIsAskedForTheListWindowTitledOfThePathWithANewFormOnTheRoute(
+        string $windowId,
+        string $title,
+        string $path,
+        string $route,
+        TableNode $parameters,
+    ): void {
+        $props = $this->buildListWindowProps($windowId, $title, $path);
+        $props['newFormRoute'] = $route;
+        $props['newFormRouteParameters'] = $parameters->getRowsHash();
+
+        $this->callComponentRendererForAListWindow($props);
+    }
+
+    #[When(
         'the component renderer is asked for the list window :windowId titled :title of the path :path without the '
         . 'prop :prop'
     )]

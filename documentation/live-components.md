@@ -183,9 +183,10 @@ The props are validated before the rendering:
       `itemComponent` (a component known by Symfony UX, anonymous components included) and `floating` (`true`: a list
       window loaded by the renderer always floats) are required. The window props `title`, `closeAriaLabel`,
       `resizeAriaLabel` (strings) and `closable`, `resizable`, `draggable`, `hidden` (booleans), `tableHeaders` (an
-      array of strings), `searchFormName` and `newFormName` (form types), `newFormRoute` (a route generated without
-      parameters, as the template calls `path(newFormRoute)`), `newButtonLabel`, `newFormTitle` (strings) and `page`
-      (a positive integer) are optional. Any other prop is refused: `closeRedirectUrl`, the view parameters of the
+      array of strings), `searchFormName` and `newFormName` (form types), `newFormRoute` (a route generated with the
+      parameters of `newFormRouteParameters`, as the template calls `path(newFormRoute, newFormRouteParameters)`),
+      `newFormRouteParameters` (an array of strings and integers), `newButtonLabel`, `newFormTitle` (strings) and
+      `page` (a positive integer) are optional. Any other prop is refused: `closeRedirectUrl`, the view parameters of the
       recipes (`objectsCollection`, `pageCount`, `formView`), the LiveProps of the search form (`formValues`,
       `isValidated`, `validatedFields`), `@checksum`, ...
     - `ObjectWindow`, with `ObjectWindowPropsValidator`, whose `contentComponent` must be one of the components of

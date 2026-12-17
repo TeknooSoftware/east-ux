@@ -40,6 +40,8 @@ use Teknoo\Recipe\Promise\PromiseInterface;
 
 use function count;
 use function is_a;
+use function is_array;
+use function is_int;
 use function is_string;
 
 /**
@@ -47,8 +49,9 @@ use function is_string;
  * over the page: `windowId`, `originalPath` (the path of the route whose recipe loads the list at the re-renders),
  * `itemComponent` (a component known by Symfony UX) and `floating` (always true) are required. The window props
  * (`title`, `closable`, `resizable`, `draggable`, `closeAriaLabel`, `resizeAriaLabel`), `hidden`, `tableHeaders` (an
- * array of strings), `searchFormName` and `newFormName` (form types), `newFormRoute` (a route generable without
- * parameters, as the template calls `path(newFormRoute)`), `newButtonLabel`, `newFormTitle` and `page` (a positive
+ * array of strings), `searchFormName` and `newFormName` (form types), `newFormRoute` (a route generable with the
+ * parameters of `newFormRouteParameters`, as the template calls `path(newFormRoute, newFormRouteParameters)`),
+ * `newFormRouteParameters` (an array of strings and integers), `newButtonLabel`, `newFormTitle` and `page` (a positive
  * integer) are optional, any other prop (`closeRedirectUrl`, `objectsCollection`, `pageCount`, `formView`, ...) is
  * refused. Only `searchFormName`, whose property is nullable, may be `null`.
  *
@@ -91,20 +94,33 @@ final class ListWindowPropsValidator implements PropsValidatorInterface
             }
         };
 
-        // The template of ListWindow calls `path(newFormRoute)`, without parameters
+        // The constraints of `newFormRouteParameters` refuse the other values, the router never receives them
+        $routeParameters = [];
+        if (is_array($props['newFormRouteParameters'] ?? null)) {
+            foreach ($props['newFormRouteParameters'] as $name => $parameter) {
+                if (is_string($parameter) || is_int($parameter)) {
+                    $routeParameters[$name] = $parameter;
+                }
+            }
+        }
+
+        // The template of ListWindow calls `path(newFormRoute, newFormRouteParameters)`
         $urlGenerator = $this->urlGenerator;
-        $isRouteWithoutParameters = static function (
+        $isGenerableRoute = static function (
             mixed $value,
             ExecutionContextInterface $context,
-        ) use ($urlGenerator): void {
+        ) use (
+            $urlGenerator,
+            $routeParameters,
+        ): void {
             if (!is_string($value)) {
                 return;
             }
 
             try {
-                $urlGenerator->generate($value);
+                $urlGenerator->generate($value, $routeParameters);
             } catch (RoutingExceptionInterface) {
-                $context->addViolation('This value is not a route without parameters.');
+                $context->addViolation('This value is not a route generable with its parameters.');
             }
         };
 
@@ -144,7 +160,14 @@ final class ListWindowPropsValidator implements PropsValidatorInterface
                         [
                             new Assert\Type('string'),
                             new Assert\NotBlank(),
-                            new Assert\Callback($isRouteWithoutParameters),
+                            new Assert\Callback($isGenerableRoute),
+                        ]
+                    ),
+                    'newFormRouteParameters' => new Assert\Optional(
+                        [
+                            new Assert\NotNull(),
+                            new Assert\Type('array'),
+                            new Assert\All([new Assert\NotNull(), new Assert\Type(['string', 'int'])]),
                         ]
                     ),
                     'newButtonLabel' => new Assert\Optional([new Assert\NotNull(), new Assert\Type('string')]),
