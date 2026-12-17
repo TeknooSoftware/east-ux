@@ -61,6 +61,23 @@ Feature: List windows loaded dynamically through the component renderer
     When the list window is re-rendered on the page 2
     Then the list window "items" must be titled "Renamed items"
 
+  Scenario: The "New" button of a floating list window opens a route with its parameters, also after a new render
+    Given I am authenticated as "user"
+    When the component renderer is asked for the list window "items" titled "Items" of the path "/items/" with a new form on the route "fixtures_item_edit" and the parameters:
+      | id | item-1 |
+    Then the response status must be 200
+    And the list window must provide a button opening the form window "items-new-object-form" of "/items/edit/item-1"
+    When the list window is opened
+    And the list window is re-rendered on the page 2
+    Then the response status must be 200
+    And the list window must provide a button opening the form window "items-new-object-form" of "/items/edit/item-1"
+
+  Scenario: Refuse a list window whose "New" button has not the parameters of its route
+    Given I am authenticated as "user"
+    When the component renderer is asked for the list window "items" titled "Items" of the path "/items/" with a new form on the route "fixtures_item_edit" and the parameters:
+      | slug | item-1 |
+    Then the response status must be 400
+
   Scenario: The access rules of the path of a list window apply when it is opened
     Given I am authenticated as "user"
     When the component renderer is asked for the list window "items" titled "Items" of the path "/admin/items/new"
@@ -79,12 +96,13 @@ Feature: List windows loaded dynamically through the component renderer
     Then the response status must be 400
 
     Examples:
-      | prop             | value              |
-      | floating         | false              |
-      | closeRedirectUrl | /home              |
-      | newFormRoute     | fixtures_unknown   |
-      | newFormRoute     | fixtures_item_edit |
-      | itemComponent    | UnknownRow         |
+      | prop                   | value              |
+      | floating               | false              |
+      | closeRedirectUrl       | /home              |
+      | newFormRoute           | fixtures_unknown   |
+      | newFormRoute           | fixtures_item_edit |
+      | newFormRouteParameters | item-1             |
+      | itemComponent          | UnknownRow         |
 
   Scenario: Refuse a null prop of the ListWindow, which its property does not accept
     Given I am authenticated as "user"

@@ -50,6 +50,7 @@ use function iterator_count;
  * `ComponentWithFormTrait` still needs a form object, an empty form is used). The "New" button is rendered only when
  * `newFormRoute` is set, its label and the title of the form window it opens come from the `newButtonLabel` and
  * `newFormTitle` props (translated in the application's default domain), or else from the library's catalogue.
+ * `newFormRouteParameters` gives the parameters of this route, for the list of the children of an object for example.
  * The window props of `AbstractWindow` are redeclared as LiveProps, so a Live re-render keeps them.
  * A floating window (`floating`, a window loaded by the component renderer) is positioned over the page, and its page
  * is not bound to the URL: the URL stays the one of the page. `hidden` is writable, the browser shows the window by
@@ -123,6 +124,12 @@ final class ListWindow extends AbstractWindow
     public string $newFormName = '';
     #[LiveProp]
     public string $newFormRoute = '';
+
+    /**
+     * @var array<string, string|int>
+     */
+    #[LiveProp]
+    public array $newFormRouteParameters = [];
     #[LiveProp]
     public string $newButtonLabel = '';
     #[LiveProp]

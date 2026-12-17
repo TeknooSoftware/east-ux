@@ -71,9 +71,13 @@ class ListWindowPropsValidatorTest extends TestCase
     {
         $urlGenerator = $this->createStub(UrlGeneratorInterface::class);
         $urlGenerator->method('generate')->willReturnCallback(
-            static function (string $name): string {
+            static function (string $name, array $parameters = []): string {
                 if (self::ROUTE_WITH_PARAMETERS === $name) {
-                    throw new MissingMandatoryParametersException($name, ['id']);
+                    if (!isset($parameters['id'])) {
+                        throw new MissingMandatoryParametersException($name, ['id']);
+                    }
+
+                    return '/items/edit/' . $parameters['id'];
                 }
 
                 if (!isset(self::ROUTES[$name])) {
@@ -151,6 +155,23 @@ class ListWindowPropsValidatorTest extends TestCase
         );
     }
 
+    public function testValidateARouteWithItsParameters(): void
+    {
+        $this->assertValid(
+            self::requiredProps() + [
+                'newFormRoute' => self::ROUTE_WITH_PARAMETERS,
+                'newFormRouteParameters' => ['id' => 'item-1', 'page' => 2],
+            ]
+        );
+    }
+
+    public function testValidateEmptyParametersOfARoute(): void
+    {
+        $this->assertValid(
+            self::requiredProps() + ['newFormRoute' => 'app_item_new', 'newFormRouteParameters' => []]
+        );
+    }
+
     public function testValidateTheNullablePropsSetToNull(): void
     {
         // Its property is nullable: a window without search form
@@ -193,14 +214,20 @@ class ListWindowPropsValidatorTest extends TestCase
         yield 'blank newFormRoute' => [$props + ['newFormRoute' => '']];
         yield 'newFormRoute not a string' => [$props + ['newFormRoute' => 42]];
         yield 'unknown newFormRoute' => [$props + ['newFormRoute' => 'app_unknown']];
-        yield 'newFormRoute with parameters' => [$props + ['newFormRoute' => self::ROUTE_WITH_PARAMETERS]];
+        yield 'newFormRoute without its parameters' => [$props + ['newFormRoute' => self::ROUTE_WITH_PARAMETERS]];
+        $route = $props + ['newFormRoute' => self::ROUTE_WITH_PARAMETERS];
+        yield 'newFormRoute with another parameter' => [$route + ['newFormRouteParameters' => ['slug' => 'item-1']]];
+        yield 'newFormRouteParameters not an array' => [$route + ['newFormRouteParameters' => 'item-1']];
+        yield 'newFormRouteParameters with an array' => [$route + ['newFormRouteParameters' => ['id' => ['item-1']]]];
+        yield 'newFormRouteParameters with a null' => [$route + ['newFormRouteParameters' => ['id' => null]]];
+        yield 'newFormRouteParameters with a bool' => [$route + ['newFormRouteParameters' => ['id' => true]]];
         yield 'page 0' => [$props + ['page' => 0]];
         yield 'page not an int' => [$props + ['page' => '2']];
 
         // The properties of these props are not nullable: `null` would end in a `TypeError` of the component (a 500)
         $notNullable = [
             'hidden', 'closable', 'resizable', 'draggable', 'title', 'closeAriaLabel', 'resizeAriaLabel',
-            'tableHeaders', 'newFormName', 'newButtonLabel', 'newFormTitle', 'page',
+            'tableHeaders', 'newFormName', 'newFormRouteParameters', 'newButtonLabel', 'newFormTitle', 'page',
         ];
         foreach ($notNullable as $name) {
             yield "$name null" => [$props + [$name => null]];
