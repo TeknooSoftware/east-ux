@@ -1,5 +1,13 @@
 # Teknoo Software - East UX - Change Log
 
+## [0.12.0] - 2026-12-16
+### Alpha Release
+
+#### Evolutions
+- `ListWindow`: the prop `newFormRouteParameters`, the parameters of the route `newFormRoute` of the "New" button. A
+  list can so open the form of a new object which belongs to another one. The component renderer accepts this prop, and
+  refuses a route which can not be generated with these parameters.
+
 ## [0.11.0] - 2026-12-16
 ### Alpha Release
 

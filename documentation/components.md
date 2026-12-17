@@ -181,6 +181,7 @@ A window holding a Symfony form, in two modes:
 | `tableHeaders`      | `array<string>`  | yes  | `[]`    | Translation keys of the headers, translated in the default domain          |
 | `searchFormName`    | `?class-string`  | yes  | `null`  | Form type of the search form; no search form when empty                    |
 | `newFormRoute`      | `string`         | yes  | `''`    | Route of the creation recipe; the "New" button is rendered only when set    |
+| `newFormRouteParameters` | `array<string, string\|int>` | yes | `[]` | Parameters of `newFormRoute`, for a list whose new object belongs to another one |
 | `newFormName`       | `string`         | yes  | `''`    | Form type of the window opened by the "New" button |
 | `newButtonLabel`    | `string`         | yes  | `''`    | Translation key (default domain) of the "New" button; `teknoo.east.ux.list_window.action.new` when empty |
 | `newFormTitle`      | `string`         | yes  | `''`    | Translation key (default domain) of the title of the opened window; the button label when empty |
@@ -193,8 +194,9 @@ A window holding a Symfony form, in two modes:
   `searchFormName` that is not a class throws a `LogicException`.
 - The "New" button carries the `form-window-dynamic-loader` controller with the URL of the component renderer
   (`path('_teknoo_east_ux_component_render')`: the application must import the bundle's routes), the window id
-  `<windowId>-new-object-form` (`new-object-form` when `windowId` is empty), `formPath` = `path(newFormRoute)` and
-  `formName` = `newFormName`; the opened window gets the `closeAriaLabel` of the list. Two list windows of a page
+  `<windowId>-new-object-form` (`new-object-form` when `windowId` is empty), `formPath` =
+  `path(newFormRoute, newFormRouteParameters)` and `formName` = `newFormName`; the opened window gets the
+  `closeAriaLabel` of the list. Two list windows of a page
   with their own `windowId` open two distinct windows.
 - The window renders the `ConfirmModal` `delete-confirm-modal` used by the `delete-item` controller of the rows, which
   looks for it first in its own window: each list window of a page uses its own modal.

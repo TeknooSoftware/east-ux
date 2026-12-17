@@ -190,7 +190,14 @@ class ListWindowTest extends TestCase
 
         $urlGenerator = $this->createStub(UrlGeneratorInterface::class);
         $urlGenerator->method('generate')->willReturnCallback(
-            static fn (string $name): string => '/url/' . $name,
+            static function (string $name, array $parameters = []): string {
+                $url = '/url/' . $name;
+                foreach ($parameters as $parameter) {
+                    $url .= '/' . $parameter;
+                }
+
+                return $url;
+            },
         );
         $twig->addExtension(new RoutingExtension($urlGenerator));
 
@@ -266,6 +273,7 @@ class ListWindowTest extends TestCase
         $this->assertNull($window->searchFormName);
         $this->assertEquals('', $window->newFormName);
         $this->assertEquals('', $window->newFormRoute);
+        $this->assertSame([], $window->newFormRouteParameters);
         $this->assertEquals('', $window->newButtonLabel);
         $this->assertEquals('', $window->newFormTitle);
     }
@@ -278,6 +286,16 @@ class ListWindowTest extends TestCase
             $this->assertTrue($property->isPublic());
             $this->assertCount(1, $property->getAttributes(LiveProp::class));
         }
+    }
+
+    public function testNewFormRouteParametersIsALivePropNotWritable(): void
+    {
+        $property = new ReflectionProperty(ListWindow::class, 'newFormRouteParameters');
+
+        $this->assertTrue($property->isPublic());
+        $this->assertCount(1, $property->getAttributes(LiveProp::class));
+        // Not writable: the browser cannot change the route of the "New" button of a rendered window
+        $this->assertEquals([], $property->getAttributes(LiveProp::class)[0]->getArguments());
     }
 
     public function testWindowPropsAreLivePropsKeptAcrossReRenders(): void
@@ -858,6 +876,18 @@ class ListWindowTest extends TestCase
         $this->assertMatchesRegularExpression(
             '#>\s*\[east_ux\]teknoo\.east\.ux\.list_window\.action\.new\s*</button>#',
             $output,
+        );
+    }
+
+    public function testRenderNewButtonWithTheParametersOfItsRoute(): void
+    {
+        $window = $this->buildRenderableListWindow();
+        $window->newFormRoute = 'app_object_child_new';
+        $window->newFormRouteParameters = ['parent' => 'object-1'];
+
+        $this->assertStringContainsString(
+            'data-form-window-dynamic-loader-form-path-value="/url/app_object_child_new/object-1"',
+            $this->render($window),
         );
     }
 
